@@ -559,7 +559,7 @@
             <h3 class="text-sm font-bold text-white">Tài khoản Locket</h3>
             <p class="text-[11px] text-emerald-400 flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-              Proxy kết nối sẵn sàng
+              Backend Render đã kết nối
             </p>
           </div>
         </div>
@@ -616,8 +616,8 @@
           </div>
 
           <div class="pt-2.5 border-t border-zinc-800 text-[11px] text-zinc-400 space-y-1">
+            <div>• Đã kết nối Backend Render riêng</div>
             <div>• Hỗ trợ đăng cả Ảnh & Video lên Locket</div>
-            <div>• Xuất chuẩn 1080×1080 sắc nét</div>
           </div>
         </div>
 
@@ -632,7 +632,7 @@
     </div>
 
     <div class="pt-3 border-t border-zinc-900 text-[10px] text-zinc-500 text-center">
-      Locket Caption Studio • Kết nối Proxy bảo mật
+      Locket Caption Studio • Kết nối Backend Render
     </div>
   </aside>
 
@@ -686,9 +686,11 @@
   <script>
     /**
      * ============================================================================
-     * CẤU HÌNH CLOUDFLARE PROXY WORKER CỦA BẠN
+     * CẤU HÌNH BACKEND RENDER & PROXY CỦA BẠN
      * ============================================================================
      */
+    const BACKEND_BASE_URL = "https://locket-backend-api.onrender.com";
+    const BACKEND_POST_URL = `${BACKEND_BASE_URL}/api/post-locket`;
     const WORKER_PROXY_URL = "https://locket-proxy.nguyenthihoa151183.workers.dev/?url=";
     const LOCKET_API_KEY = "AIzaSyCQngaaXQIfJaH0aS2l7REgIjD7nL431So";
 
@@ -697,6 +699,11 @@
     function proxyFetch(targetUrl, options = {}) {
       const proxiedUrl = WORKER_PROXY_URL + encodeURIComponent(targetUrl);
       return fetch(proxiedUrl, options);
+    }
+
+    // Đánh thức server Render ngay khi mở web để tránh bị trễ
+    function wakeUpRenderServer() {
+      fetch(BACKEND_BASE_URL).catch(() => {});
     }
 
     /**
@@ -972,61 +979,6 @@
 
     /**
      * ============================================================================
-     * UPLOAD LÊN BUCKET CHUẨN CỦA LOCKET (locket-img & locket-video)
-     * ============================================================================
-     */
-    async function uploadBlobToFirebaseStorage(bucketName, token, storagePath, blob, contentType) {
-      const initUploadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o?name=${encodeURIComponent(storagePath)}`;
-      const initRes = await proxyFetch(initUploadUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Firebase ${token}`,
-          'Content-Type': 'application/json',
-          'X-Goog-Upload-Protocol': 'resumable',
-          'X-Goog-Upload-Command': 'start',
-          'X-Goog-Upload-Header-Content-Length': blob.size.toString(),
-          'X-Goog-Upload-Header-Content-Type': contentType
-        },
-        body: JSON.stringify({
-          name: storagePath,
-          contentType: contentType
-        })
-      });
-
-      if (!initRes.ok) {
-        const errText = await initRes.text();
-        throw new Error(`Lỗi máy chủ lưu trữ (${initRes.status}): ${errText.slice(0, 80)}`);
-      }
-
-      const uploadSessionUrl =
-        initRes.headers.get('X-Goog-Upload-URL') ||
-        initRes.headers.get('x-goog-upload-url') ||
-        initRes.headers.get('X-Proxy-Upload-Url');
-
-      if (!uploadSessionUrl) {
-        throw new Error('Không lấy được URL phiên tải lên!');
-      }
-
-      const uploadRes = await proxyFetch(uploadSessionUrl, {
-        method: 'PUT',
-        headers: {
-          'X-Goog-Upload-Command': 'upload, finalize',
-          'X-Goog-Upload-Offset': '0',
-          'Content-Type': contentType
-        },
-        body: blob
-      });
-
-      const uploadData = await uploadRes.json();
-      if (!uploadRes.ok || !uploadData.downloadTokens) {
-        throw new Error('Không thể hoàn tất tải tệp lên Locket!');
-      }
-
-      return `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(storagePath)}?alt=media&token=${uploadData.downloadTokens}`;
-    }
-
-    /**
-     * ============================================================================
      * QUAY VIDEO TỪ CANVAS TRẢ VỀ BLOB ĐỂ ĐĂNG LÊN LOCKET
      * ============================================================================
      */
@@ -1118,7 +1070,7 @@
 
     /**
      * ============================================================================
-     * ĐĂNG ẢNH HOẶC VIDEO LÊN LOCKET (ĐÚNG CHUẨN ĐƯỜNG DẪN .WEBP / .MP4 CỦA LOCKET)
+     * ĐĂNG ẢNH HOẶC VIDEO LÊN LOCKET QUA BACKEND RENDER CỦA BẠN
      * ============================================================================
      */
     async function postCurrentMediaToLocket() {
@@ -1140,24 +1092,17 @@
         }
 
         const isVideoMode = state.mediaType === 'video';
-        const ts = Date.now();
 
-        // Chụp ảnh bìa WebP chuẩn Locket (nếu trình duyệt không hỗ trợ WebP thì dùng JPEG)
         titleEl.textContent = 'Đang xử lý khung hình...';
-        descEl.textContent = 'Đang tạo ảnh chuẩn Locket 1:1';
-        let thumbBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.90));
-        let thumbExt = 'webp';
-        let thumbMime = 'image/webp';
+        descEl.textContent = 'Đang nén ảnh chất lượng cao 1:1';
+        const thumbBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
 
-        if (!thumbBlob || thumbBlob.type !== 'image/webp') {
-          thumbBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-          thumbExt = 'jpg';
-          thumbMime = 'image/jpeg';
-        }
+        const formData = new FormData();
+        formData.append('idToken', token);
+        formData.append('localId', locketAuth.localId);
+        formData.append('caption', state.showCaption ? state.captionText : '');
+        formData.append('thumbnail', thumbBlob, 'thumb.jpg');
 
-        let videoDownloadUrl = null;
-
-        // Nếu đang chọn Video -> Quay video kèm hiệu ứng & tải lên bucket locket-video
         if (isVideoMode) {
           titleEl.textContent = 'Đang kết xuất Video...';
           descEl.textContent = 'Đang xử lý video 0% (Giữ màn hình mở)';
@@ -1165,48 +1110,20 @@
           const { blob: videoBlob } = await recordCanvasVideoBlob(pct => {
             descEl.textContent = `Đang xử lý video ${pct}% (Giữ màn hình mở)`;
           });
-
-          const videoPath = `users/${locketAuth.localId}/moments/videos/${ts}_locket.mp4`;
-
-          titleEl.textContent = 'Đang tải Video lên Locket...';
-          descEl.textContent = `Dung lượng ${(videoBlob.size / (1024 * 1024)).toFixed(1)} MB`;
-          videoDownloadUrl = await uploadBlobToFirebaseStorage('locket-video', token, videoPath, videoBlob, 'video/mp4');
+          formData.append('video', videoBlob, 'video.mp4');
         }
 
-        // Tải ảnh Thumbnail lên bucket locket-img theo đúng chuẩn đường dẫn Locket
-        titleEl.textContent = 'Đang tải ảnh lên máy chủ...';
-        descEl.textContent = 'Đang truyền qua Cloudflare Proxy...';
-        const thumbPath = `users/${locketAuth.localId}/moments/thumbnails/${ts}_locket.${thumbExt}`;
-        const thumbDownloadUrl = await uploadBlobToFirebaseStorage('locket-img', token, thumbPath, thumbBlob, thumbMime);
+        titleEl.textContent = 'Đang gửi lên Backend Render...';
+        descEl.textContent = 'Đang đồng bộ lên bảng tin bạn bè...';
 
-        // Gọi API Locket để đăng bài lên bảng tin
-        titleEl.textContent = 'Đang đăng lên bảng tin...';
-        descEl.textContent = 'Hoàn tất bài đăng Locket...';
-
-        const momentPayload = {
-          data: {
-            thumbnail_url: thumbDownloadUrl,
-            caption: state.showCaption ? state.captionText : "",
-            sent_to_all: true
-          }
-        };
-
-        if (videoDownloadUrl) {
-          momentPayload.data.video_url = videoDownloadUrl;
-        }
-
-        const momentRes = await proxyFetch('https://api.locketcamera.com/postMomentV2', {
+        const response = await fetch(BACKEND_POST_URL, {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(momentPayload)
+          body: formData
         });
 
-        const momentData = await momentRes.json();
-        if (!momentRes.ok || momentData.error) {
-          throw new Error(momentData.error?.message || 'Lỗi khi đăng bài lên Locket!');
+        const result = await response.json();
+        if (!response.ok || result.error) {
+          throw new Error(result.error || 'Lỗi máy chủ trung gian!');
         }
 
         modal.classList.add('hidden');
@@ -2038,6 +1955,7 @@
     }
 
     window.onload = function() {
+      wakeUpRenderServer();
       updateAuthUI();
       if (locketAuth && locketAuth.idToken) {
         fetchLocketUserProfile(false);
