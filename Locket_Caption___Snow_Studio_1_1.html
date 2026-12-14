@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Locket Caption & Snow Studio 1:1</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts tiếng Việt chuẩn xác -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Dancing+Script:wght@700&family=Inter:wght@500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-app: #09090b;
+      --bg-card: #141417;
+      --border-subtle: #27272a;
+      --accent-gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: #f4f4f5;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Bố cục tổng thể: Header 56px + Workspace phần còn lại */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .app-header {
+      height: 56px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 20;
+    }
+
+    /* Mặc định Mobile (< 900px): Xếp dọc, Canvas ghim trên 46dvh, Controls cuộn mượt bên dưới */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .preview-pane {
+      flex-shrink: 0;
+      height: 46dvh;
+      min-height: 250px;
+      background: radial-gradient(circle at center, #18181b 0%, #09090b 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      gap: 8px;
+      position: relative;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #previewCanvas {
+      height: 100%;
+      max-height: calc(46dvh - 64px);
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 26px;
+      background-color: #121215;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      touch-action: none; /* Tách biệt hoàn toàn thao tác kéo Canvas khỏi cuộn trang */
+      cursor: grab;
+      display: block;
+    }
+
+    #previewCanvas:active {
+      cursor: grabbing;
+    }
+
+    .controls-pane {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 14px 36px 14px;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-app);
+    }
+
+    /* Desktop (>= 900px): Chia 2 cột cố định chiều cao 100dvh */
+    @media (min-width: 900px) {
+      .workspace {
+        flex-direction: row;
+        justify-content: center;
+      }
+
+      .preview-pane {
+        flex: 1 1 55%;
+        height: 100%;
+        border-bottom: none;
+        border-right: 1px solid var(--border-subtle);
+        padding: 20px 24px;
+        gap: 14px;
+      }
+
+      #previewCanvas {
+        max-height: calc(100dvh - 140px);
+        max-width: calc(100vw - 520px);
+        border-radius: 36px;
+      }
+
+      .controls-pane {
+        flex: 0 0 45%;
+        max-width: 460px;
+        height: 100%;
+        padding: 20px 20px 40px 20px;
+      }
+    }
+
+    /* Thẻ nhóm chức năng */
+    .control-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    /* Thanh trượt Range Slider chuẩn đẹp */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      background: #27272a;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      margin-top: -6px;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.18);
+    }
+
+    /* Ô chọn màu Color Input */
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 2px solid #3f3f46;
+      border-radius: 10px;
+    }
+
+    /* Thanh cuộn tinh tế */
+    .controls-pane::-webkit-scrollbar {
+      width: 5px;
+    }
+    .controls-pane::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .controls-pane::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center text-zinc-950 shrink-0 shadow-md shadow-amber-500/20">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z"/></svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-sm sm:text-base text-white truncate">Locket Caption Studio</span>
+            <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">1:1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nút tải nhanh trên thanh Header -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnHeaderImg" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-100 border border-zinc-700 transition active:scale-95">
+          Tải Ảnh
+        </button>
+        <button type="button" id="btnHeaderVid" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-xs font-bold text-zinc-950 shadow-md shadow-amber-500/20 transition active:scale-95">
+          Xuất Video
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+
+      <!-- CỘT TRÁI: VÙNG XEM TRƯỚC CANVAS 1:1 -->
+      <section class="preview-pane">
+        <div class="canvas-stage">
+          <canvas id="previewCanvas" width="1080" height="1080"></canvas>
+        </div>
+
+        <!-- Thanh công cụ gọn dưới Canvas -->
+        <div class="w-full max-w-[440px] flex items-center justify-between gap-1.5 bg-zinc-900/95 border border-zinc-800 px-2.5 py-1.5 rounded-2xl shrink-0">
+          <!-- Nút chọn file ảnh/video -->
+          <label for="mediaFileInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Chọn Ảnh/Video</span>
+            <input type="file" id="mediaFileInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" class="hidden">
+          </label>
+
+          <!-- Điều khiển Video (hiện khi tải video) -->
+          <div id="videoBar" class="hidden flex items-center gap-1">
+            <button type="button" id="btnPlayPause" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs" title="Phát / Tạm dừng">
+              <span id="txtPlayPause">⏸</span>
+            </button>
+            <button type="button" id="btnMute" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs" title="Bật / Tắt tiếng">
+              <span id="txtMute">🔊</span>
+            </button>
+          </div>
+
+          <!-- Nút Reset & Badge dung lượng -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnResetAllPos" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-300 transition" title="Đặt lại vị trí chữ và khung cắt">
+              Căn giữa
+            </button>
+            <span id="badgeEstSize" class="hidden sm:inline-block text-[10px] font-mono px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+              &lt;6MB
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN CUỘN ĐỘC LẬP -->
+      <aside class="controls-pane">
+        <div class="max-w-[440px] mx-auto">
+
+          <!-- Hướng dẫn thao tác nhanh -->
+          <div class="flex items-center justify-between text-[11px] text-zinc-400 bg-zinc-900/70 border border-zinc-800/80 rounded-xl px-3 py-2 mb-3.5">
+            <span>👆 Vuốt nền để cắt ảnh/video • Kéo chữ để đổi vị trí</span>
+            <span class="font-mono text-zinc-500">1080px</span>
+          </div>
+
+          <!-- 1. NỘI DUNG & KIỂU CHỮ CAPTION -->
+          <div class="control-card space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                1. Nội dung Caption Locket
+              </h2>
+              <label class="flex items-center gap-1.5 text-xs text-zinc-300 cursor-pointer select-none">
+                <input type="checkbox" id="chkShowCaption" checked class="accent-amber-500 w-4 h-4 rounded">
+                <span>Hiển thị</span>
+              </label>
+            </div>
+
+            <textarea id="txtCaption" rows="2" placeholder="Nhập lời nhắn Locket..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl p-3 text-sm text-white placeholder-zinc-500 outline-none resize-none transition">Mùa đông này có tuyết ❄️✨</textarea>
+
+            <!-- Dãy Emoji bấm chèn nhanh -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <span class="text-[11px] text-zinc-500 shrink-0">Icon:</span>
+              <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">❄️</button>
+              <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">✨</button>
+              <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">🎄</button>
+              <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">❤️</button>
+              <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">🥺</button>
+              <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">🔥</button>
+              <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">☕</button>
+              <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">🎧</button>
+            </div>
+
+            <!-- Font chữ, Cỡ chữ & Màu chữ -->
+            <div class="grid grid-cols-12 gap-2.5 items-end pt-1">
+              <div class="col-span-5">
+                <label class="block text-[11px] text-zinc-400 mb-1">Phông chữ</label>
+                <select id="selFont" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+                  <option value="'Be Vietnam Pro', sans-serif">Be Vietnam (Locket)</option>
+                  <option value="'Montserrat', sans-serif">Montserrat Bold</option>
+                  <option value="'Inter', sans-serif">Inter Clean</option>
+                  <option value="'Dancing Script', cursive">Dancing Script</option>
+                </select>
+              </div>
+
+              <div class="col-span-5">
+                <div class="flex justify-between text-[11px] text-zinc-400 mb-0.5">
+                  <span>Cỡ chữ</span>
+                  <span id="lblFontSize" class="font-mono text-amber-400">40px</span>
+                </div>
+                <input type="range" id="rngFontSize" min="26" max="64" value="40">
+              </div>
+
+              <div class="col-span-2 flex flex-col items-end">
+                <label class="block text-[11px] text-zinc-400 mb-1">Màu chữ</label>
+                <input type="color" id="clrText" value="#ffffff">
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. BẢNG MÀU KẾT HỢP LOCKET GOLD -->
+          <div class="control-card space-y-3.5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-pink-400"></span>
+              2. Màu kết hợp thanh Caption
+            </h2>
+
+            <!-- 6 Preset Locket Gold -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-preset="dark-glass" class="preset-item active ring-2 ring-amber-400 flex items-center gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-left transition">
+                <span class="w-5 h-5 rounded-full bg-zinc-900 border border-white/30 shrink-0"></span>
+                <span class="text-xs font-semibold truncate">Đen kính mờ</span>
+              </button>
+
+              <button type="button" data-preset="light-glass" class="preset-item flex items-center gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-left transition">
+                <span class="w-5 h-5 rounded-full bg-white/85 border border-white shrink-0"></span>
+                <span class="text-xs font-semibold truncate">Trắng sữa mờ</span>
+              </button>
+
+              <button type="button" data-preset="sunset" class="preset-item flex items-center gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-left transition">
+                <span class="w-5 h-5 rounded-full bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 shrink-0"></span>
+                <span class="text-xs font-semibold truncate">Hoàng hôn</span>
+              </button>
+
+              <button type="button" data-preset="winter-night" class="preset-item flex items-center gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-left transition">
+                <span class="w-5 h-5 rounded-full bg-gradient-to-r from-blue-900 via-sky-600 to-teal-400 shrink-0"></span>
+                <span class="text-xs font-semibold truncate">Tuyết đêm</span>
+              </button>
+
+              <button type="button" data-preset="locket-gold" class="preset-item flex items-center gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-left transition">
+                <span class="w-5 h-5 rounded-full bg-gradient-to-r from-amber-400 to-orange-600 shrink-0"></span>
+                <span class="text-xs font-semibold truncate">Vàng Gold</span>
+              </button>
+
+              <button type="button" data-preset="pastel" class="preset-item flex items-center gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-left transition">
+                <span class="w-5 h-5 rounded-full bg-gradient-to-r from-pink-400 to-indigo-400 shrink-0"></span>
+                <span class="text-xs font-semibold truncate">Cầu vồng Pastel</span>
+              </button>
+            </div>
+
+            <!-- Tự phối 2 màu & Độ trong suốt -->
+            <div class="grid grid-cols-12 gap-2.5 items-center pt-1 border-t border-zinc-800/80">
+              <div class="col-span-6 flex items-center gap-2 bg-zinc-950 p-2 rounded-xl border border-zinc-800">
+                <input type="color" id="clrGrad1" value="#121216" title="Màu 1">
+                <input type="color" id="clrGrad2" value="#27272a" title="Màu 2">
+                <button type="button" id="btnSwapColor" class="ml-auto px-2 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-200">
+                  Đảo
+                </button>
+              </div>
+
+              <div class="col-span-6 bg-zinc-950 px-3 py-1.5 rounded-xl border border-zinc-800">
+                <div class="flex justify-between text-[11px] text-zinc-400">
+                  <span>Độ mờ nền</span>
+                  <span id="lblBgOpacity" class="font-mono text-amber-400">78%</span>
+                </div>
+                <input type="range" id="rngBgOpacity" min="15" max="100" value="78">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. HIỆU ỨNG TUYẾT BAY & LẤP LÁNH -->
+          <div class="control-card space-y-3.5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              3. Hiệu ứng Tuyết rơi & Lấp lánh
+            </h2>
+
+            <!-- 4 chế độ hiệu ứng -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-effect="caption-snow" class="effect-item active ring-2 ring-sky-400 bg-sky-500/10 border border-sky-500/40 p-2.5 rounded-xl text-left transition">
+                <div class="text-xs font-bold text-sky-300">❄️ Tuyết trong Caption</div>
+                <div class="text-[10px] text-zinc-400 mt-0.5">Tuyết rơi gọn bên trong chữ</div>
+              </button>
+
+              <button type="button" data-effect="full-snow" class="effect-item bg-zinc-950 border border-zinc-800 p-2.5 rounded-xl text-left transition">
+                <div class="text-xs font-bold text-zinc-200">🌨️ Tuyết toàn khung</div>
+                <div class="text-[10px] text-zinc-400 mt-0.5">Phủ tuyết khắp khung 1:1</div>
+              </button>
+
+              <button type="button" data-effect="sparkles" class="effect-item bg-zinc-950 border border-zinc-800 p-2.5 rounded-xl text-left transition">
+                <div class="text-xs font-bold text-zinc-200">✨ Sao lấp lánh</div>
+                <div class="text-[10px] text-zinc-400 mt-0.5">Hạt sao vàng nhấp nháy</div>
+              </button>
+
+              <button type="button" data-effect="none" class="effect-item bg-zinc-950 border border-zinc-800 p-2.5 rounded-xl text-left transition">
+                <div class="text-xs font-bold text-zinc-200">🚫 Tắt hiệu ứng</div>
+                <div class="text-[10px] text-zinc-400 mt-0.5">Chỉ giữ thanh Caption</div>
+              </button>
+            </div>
+
+            <!-- 3 thanh trượt chỉnh Kích thước hạt, Mật độ & Tốc độ -->
+            <div class="grid grid-cols-3 gap-2.5 pt-1">
+              <div>
+                <div class="flex justify-between text-[11px] text-zinc-400">
+                  <span>Cỡ hạt</span>
+                  <span id="lblSnowSize" class="font-mono text-sky-400">1.0x</span>
+                </div>
+                <input type="range" id="rngSnowSize" min="0.4" max="2.5" step="0.1" value="1.0">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] text-zinc-400">
+                  <span>Mật độ</span>
+                  <span id="lblSnowDensity" class="font-mono text-sky-400">65%</span>
+                </div>
+                <input type="range" id="rngSnowDensity" min="15" max="100" value="65">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] text-zinc-400">
+                  <span>Tốc độ</span>
+                  <span id="lblSnowSpeed" class="font-mono text-sky-400">1.0x</span>
+                </div>
+                <input type="range" id="rngSnowSpeed" min="0.3" max="2.5" step="0.1" value="1.0">
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. CẮT & THU PHÓNG ẢNH / VIDEO 1:1 -->
+          <div class="control-card space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                4. Cắt & Thu phóng nền (1:1)
+              </h2>
+              <button type="button" id="btnResetCrop" class="text-[11px] text-zinc-400 hover:text-white underline">Đặt lại</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <div class="flex justify-between text-[11px] text-zinc-400">
+                  <span>Zoom</span>
+                  <span id="lblZoom" class="font-mono text-emerald-400">1.00x</span>
+                </div>
+                <input type="range" id="rngZoom" min="1.0" max="3.0" step="0.05" value="1.0">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] text-zinc-400">
+                  <span>Ngang</span>
+                  <span id="lblPanX" class="font-mono text-emerald-400">0</span>
+                </div>
+                <input type="range" id="rngPanX" min="-800" max="800" value="0">
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] text-zinc-400">
+                  <span>Dọc</span>
+                  <span id="lblPanY" class="font-mono text-emerald-400">0</span>
+                </div>
+                <input type="range" id="rngPanY" min="-800" max="800" value="0">
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. XUẤT FILE & TẢI XUỐNG (< 6MB) -->
+          <div class="control-card border-amber-500/35 bg-gradient-to-b from-zinc-900 to-zinc-950 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                5. Xuất thành phẩm
+              </h2>
+              <span id="lblEstFileSize" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                ~3.2 MB (Luôn &lt; 6MB)
+              </span>
+            </div>
+
+            <!-- Chọn thời lượng video -->
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-zinc-400">Thời lượng:</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-dur="5" class="dur-chip active px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold transition">5s</button>
+                <button type="button" data-dur="10" class="dur-chip px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 font-medium transition">10s</button>
+                <button type="button" data-dur="15" class="dur-chip px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 font-medium transition">15s</button>
+                <button type="button" data-dur="auto" id="btnDurAuto" class="dur-chip hidden px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 font-medium transition">Hết video</button>
+              </div>
+            </div>
+
+            <!-- 2 Nút tải xuống lớn -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" id="btnDownloadImg" class="py-3 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs sm:text-sm border border-zinc-700 transition active:scale-95">
+                Tải Ảnh (PNG)
+              </button>
+              <button type="button" id="btnDownloadVid" class="py-3 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-zinc-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition active:scale-95">
+                Tải Video (&lt;6MB)
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- MODAL TIẾN TRÌNH XUẤT VIDEO -->
+  <div id="modalExport" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto font-bold text-xl animate-pulse">
+        🎬
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-white">Đang tạo Video Locket 1:1...</h3>
+        <p class="text-xs text-zinc-400 mt-1">Giữ màn hình mở để xuất video kèm hiệu ứng tuyết bay mượt nhất.</p>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+          <div id="barExportProgress" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 w-0 transition-all duration-100"></div>
+        </div>
+        <div class="flex justify-between text-xs font-mono">
+          <span class="text-zinc-400">Đang xử lý...</span>
+          <span id="txtExportPercent" class="text-amber-400 font-bold">0%</span>
+        </div>
+      </div>
+
+      <button type="button" id="btnCancelVideo" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 transition">
+        Hủy bỏ
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastText" class="bg-zinc-800/95 border border-zinc-700 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-semibold">
+      Thông báo
+    </div>
+  </div>
+
+  <!-- Thẻ video ẩn để phát nguồn video -->
+  <video id="bgVideoElement" playsinline loop muted crossorigin="anonymous" class="hidden"></video>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. KHỞI TẠO BIẾN & TRẠNG THÁI ỨNG DỤNG
+     * ============================================================================
+     */
+    const CANVAS_DIM = 1080;
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const bgVideo = document.getElementById('bgVideoElement');
+
+    const state = {
+      mediaType: 'default', // 'default' | 'image' | 'video'
+      imageObj: null,
+      zoom: 1.0,
+      panX: 0,
+      panY: 0,
+
+      showCaption: true,
+      captionText: 'Mùa đông này có tuyết ❄️✨',
+      fontFamily: "'Be Vietnam Pro', sans-serif",
+      fontSize: 40,
+      textColor: '#ffffff',
+
+      captionX: 540,
+      captionY: 870,
+      captionBox: { x: 0, y: 0, w: 0, h: 0, r: 44 },
+      isSnappedCenter: false,
+
+      color1: '#121216',
+      color2: '#27272a',
+      bgOpacity: 0.78,
+
+      effectMode: 'caption-snow', // 'caption-snow' | 'full-snow' | 'sparkles' | 'none'
+      snowSize: 1.0,
+      snowDensity: 65,
+      snowSpeed: 1.0,
+
+      exportDur: 5,
+      isRecording: false
+    };
+
+    const PRESET_THEMES = {
+      'dark-glass':   { c1: '#121216', c2: '#27272a', text: '#ffffff', op: 0.78 },
+      'light-glass':  { c1: '#ffffff', c2: '#e4e4e7', text: '#18181b', op: 0.85 },
+      'sunset':       { c1: '#f97316', c2: '#9333ea', text: '#ffffff', op: 0.90 },
+      'winter-night': { c1: '#1e3a8a', c2: '#0d9488', text: '#ffffff', op: 0.88 },
+      'locket-gold':  { c1: '#f59e0b', c2: '#b45309', text: '#ffffff', op: 0.92 },
+      'pastel':       { c1: '#f472b6', c2: '#818cf8', text: '#ffffff', op: 0.88 }
+    };
+
+    /**
+     * ============================================================================
+     * 2. HỆ THỐNG HẠT TUYẾT RƠI & LẤP LÁNH
+     * ============================================================================
+     */
+    const MAX_PARTICLES = 160;
+    const particles = [];
+
+    function initParticles() {
+      particles.length = 0;
+      for (let i = 0; i < MAX_PARTICLES; i++) {
+        particles.push({
+          nx: Math.random(),
+          ny: Math.random(),
+          baseR: Math.random() * 3.2 + 1.5,
+          vy: Math.random() * 0.004 + 0.0018,
+          vx: (Math.random() - 0.5) * 0.002,
+          phase: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.55 + 0.45
+        });
+      }
+    }
+
+    function updateParticles() {
+      if (state.effectMode === 'none') return;
+      const count = Math.floor((state.snowDensity / 100) * MAX_PARTICLES);
+      const spd = state.snowSpeed;
+
+      for (let i = 0; i < count; i++) {
+        const p = particles[i];
+        p.phase += 0.03 * spd;
+
+        if (state.effectMode === 'sparkles') {
+          p.nx += Math.sin(p.phase) * 0.0008 * spd;
+          p.ny -= p.vy * 0.35 * spd;
+          if (p.ny < -0.05) {
+            p.ny = 1.05;
+            p.nx = Math.random();
+          }
+        } else {
+          p.ny += p.vy * spd;
+          p.nx += (Math.sin(p.phase) * 0.0012 + p.vx) * spd;
+          if (p.ny > 1.05) {
+            p.ny = -0.05;
+            p.nx = Math.random();
+          }
+          if (p.nx > 1.05) p.nx = -0.05;
+          if (p.nx < -0.05) p.nx = 1.05;
+        }
+      }
+    }
+
+    function drawStar(cx, cy, rOuter, rInner, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const ang = (i * Math.PI) / 4;
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderParticles(bx, by, bw, bh, insideCaption) {
+      const count = Math.floor((state.snowDensity / 100) * MAX_PARTICLES);
+      const scale = (insideCaption ? 0.72 : 1.15) * state.snowSize;
+
+      for (let i = 0; i < count; i++) {
+        const p = particles[i];
+        const px = bx + p.nx * bw;
+        const py = by + p.ny * bh;
+        const twinkle = 0.55 + 0.45 * Math.sin(p.phase * 1.8);
+        const alpha = Math.min(1, p.alpha * twinkle);
+        const radius = p.baseR * scale;
+
+        if (state.effectMode === 'sparkles') {
+          drawStar(px, py, radius * 2.4, radius * 0.6, i % 2 === 0 ? '#fde047' : '#ffffff', alpha);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+          ctx.shadowBlur = insideCaption ? 4 : 8;
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. VẼ NỀN ẢNH / VIDEO 1:1 & KHÓA BIÊN CHỐNG HỞ VIỀN ĐEN
+     * ============================================================================
+     */
+    function getMediaBounds() {
+      let src = null;
+      let sw = 0;
+      let sh = 0;
+
+      if (state.mediaType === 'image' && state.imageObj) {
+        src = state.imageObj;
+        sw = src.naturalWidth || src.width;
+        sh = src.naturalHeight || src.height;
+      } else if (state.mediaType === 'video' && bgVideo.readyState >= 2) {
+        src = bgVideo;
+        sw = src.videoWidth;
+        sh = src.videoHeight;
+      }
+
+      if (!src || !sw || !sh) return null;
+
+      const coverScale = Math.max(CANVAS_DIM / sw, CANVAS_DIM / sh) * state.zoom;
+      const dw = sw * coverScale;
+      const dh = sh * coverScale;
+      const maxPanX = Math.max(0, (dw - CANVAS_DIM) / 2);
+      const maxPanY = Math.max(0, (dh - CANVAS_DIM) / 2);
+
+      return { src, dw, dh, maxPanX, maxPanY };
+    }
+
+    function clampMediaPan() {
+      const b = getMediaBounds();
+      if (!b) return;
+      state.panX = Math.max(-b.maxPanX, Math.min(b.maxPanX, state.panX));
+      state.panY = Math.max(-b.maxPanY, Math.min(b.maxPanY, state.panY));
+
+      document.getElementById('rngPanX').value = Math.round(state.panX);
+      document.getElementById('rngPanY').value = Math.round(state.panY);
+      document.getElementById('lblPanX').textContent = Math.round(state.panX);
+      document.getElementById('lblPanY').textContent = Math.round(state.panY);
+    }
+
+    function drawBackground() {
+      ctx.clearRect(0, 0, CANVAS_DIM, CANVAS_DIM);
+
+      if (state.mediaType === 'default') {
+        // Ảnh mẫu hoàng hôn mùa đông nghệ thuật
+        const grad = ctx.createLinearGradient(0, 0, CANVAS_DIM, CANVAS_DIM);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.45, '#1e1b4b');
+        grad.addColorStop(0.8, '#4c1d95');
+        grad.addColorStop(1, '#831843');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, CANVAS_DIM, CANVAS_DIM);
+
+        const glow = ctx.createRadialGradient(780, 280, 20, 780, 280, 380);
+        glow.addColorStop(0, 'rgba(253, 224, 71, 0.28)');
+        glow.addColorStop(0.5, 'rgba(244, 114, 182, 0.12)');
+        glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, CANVAS_DIM, CANVAS_DIM);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(0, 820);
+        ctx.quadraticCurveTo(360, 720, 720, 840);
+        ctx.quadraticCurveTo(920, 900, 1080, 810);
+        ctx.lineTo(1080, 1080);
+        ctx.lineTo(0, 1080);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.font = "600 26px 'Be Vietnam Pro', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillText('Nhấn "Chọn Ảnh/Video" để tải nền của bạn', CANVAS_DIM / 2, 110);
+        ctx.restore();
+        return;
+      }
+
+      const b = getMediaBounds();
+      if (!b) return;
+
+      const cx = Math.max(-b.maxPanX, Math.min(b.maxPanX, state.panX));
+      const cy = Math.max(-b.maxPanY, Math.min(b.maxPanY, state.panY));
+      const dx = (CANVAS_DIM - b.dw) / 2 + cx;
+      const dy = (CANVAS_DIM - b.dh) / 2 + cy;
+
+      ctx.drawImage(b.src, dx, dy, b.dw, b.dh);
+    }
+
+    /**
+     * ============================================================================
+     * 4. VẼ THANH CAPTION LOCKET & CLIP TUYẾT BAY BÊN TRONG
+     * ============================================================================
+     */
+    function getWrappedLines(text, maxWidth) {
+      const paragraphs = text.split('\n');
+      const lines = [];
+      paragraphs.forEach(p => {
+        if (p.trim() === '') {
+          lines.push('');
+          return;
+        }
+        const words = p.split(' ');
+        let curr = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = curr + ' ' + words[i];
+          if (ctx.measureText(test).width <= maxWidth) {
+            curr = test;
+          } else {
+            lines.push(curr);
+            curr = words[i];
+          }
+        }
+        lines.push(curr);
+      });
+      return lines.length ? lines : [' '];
+    }
+
+    function pathPillRect(x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    function drawLocketCaption() {
+      if (!state.showCaption) return;
+      const text = state.captionText.trim() === '' ? 'Nhập caption...' : state.captionText;
+
+      ctx.save();
+      ctx.font = `700 ${state.fontSize}px ${state.fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const lines = getWrappedLines(text, 820);
+      let maxW = 0;
+      lines.forEach(l => {
+        const w = ctx.measureText(l).width;
+        if (w > maxW) maxW = w;
+      });
+
+      const padX = Math.max(44, state.fontSize * 1.15);
+      const padY = Math.max(22, state.fontSize * 0.55);
+      const lineH = state.fontSize * 1.32;
+
+      const boxW = Math.max(160, maxW + padX * 2);
+      const boxH = lines.length * lineH + padY * 2 - (lineH - state.fontSize) * 0.4;
+      const rad = lines.length === 1 ? boxH / 2 : 38;
+
+      const halfW = boxW / 2;
+      const halfH = boxH / 2;
+      state.captionX = Math.max(halfW + 24, Math.min(CANVAS_DIM - halfW - 24, state.captionX));
+      state.captionY = Math.max(halfH + 24, Math.min(CANVAS_DIM - halfH - 24, state.captionY));
+
+      const boxX = state.captionX - halfW;
+      const boxY = state.captionY - halfH;
+      state.captionBox = { x: boxX, y: boxY, w: boxW, h: boxH, r: rad };
+
+      // 1. Nền Gradient & Bóng đổ
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
+
+      pathPillRect(boxX, boxY, boxW, boxH, rad);
+      const grad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
+      grad.addColorStop(0, state.color1);
+      grad.addColorStop(1, state.color2);
+      ctx.globalAlpha = state.bgOpacity;
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Tuyết bay bên trong thanh Caption (Clip theo đường viền viên thuốc)
+      if (state.effectMode === 'caption-snow' || state.effectMode === 'sparkles') {
+        ctx.save();
+        pathPillRect(boxX, boxY, boxW, boxH, rad);
+        ctx.clip();
+        renderParticles(boxX, boxY, boxW, boxH, true);
+        ctx.restore();
+      }
+
+      // 3. Viền sáng Glassmorphism
+      ctx.save();
+      pathPillRect(boxX, boxY, boxW, boxH, rad);
+      ctx.lineWidth = 2.5;
+      const strokeGrad = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
+      strokeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+      strokeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.14)');
+      ctx.strokeStyle = strokeGrad;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Vẽ chữ
+      ctx.save();
+      ctx.fillStyle = state.captionText.trim() === '' ? 'rgba(255,255,255,0.45)' : state.textColor;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+
+      const totalH = lines.length * lineH;
+      const startY = state.captionY - totalH / 2 + lineH / 2;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, state.captionX, startY + idx * lineH);
+      });
+      ctx.restore();
+
+      if (state.effectMode === 'sparkles') {
+        renderParticles(boxX - 28, boxY - 22, boxW + 56, boxH + 44, true);
+      }
+
+      // Đường gióng căn giữa thông minh khi đang kéo Caption gần tâm
+      if (dragTarget === 'caption' && state.isSnappedCenter) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 10]);
+        ctx.beginPath();
+        ctx.moveTo(CANVAS_DIM / 2, 40);
+        ctx.lineTo(CANVAS_DIM / 2, CANVAS_DIM - 40);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      drawBackground();
+      updateParticles();
+      drawLocketCaption();
+      if (state.effectMode === 'full-snow') {
+        renderParticles(0, 0, CANVAS_DIM, CANVAS_DIM, false);
+      }
+      requestAnimationFrame(renderLoop);
+    }
+
+    /**
+     * ============================================================================
+     * 5. POINTER EVENTS: KÉO THẢ CAPTION HOẶC VUỐT CẮT ẢNH/VIDEO NỀN
+     * ============================================================================
+     */
+    let dragTarget = null; // 'caption' | 'media' | null
+    let startPointerX = 0;
+    let startPointerY = 0;
+    let startObjX = 0;
+    let startObjY = 0;
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (CANVAS_DIM / rect.width),
+        y: (e.clientY - rect.top) * (CANVAS_DIM / rect.height)
+      };
+    }
+
+    function hitCaption(x, y) {
+      if (!state.showCaption) return false;
+      const b = state.captionBox;
+      return x >= b.x - 24 && x <= b.x + b.w + 24 && y >= b.y - 24 && y <= b.y + b.h + 24;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      canvas.setPointerCapture(e.pointerId);
+      const pt = getCanvasCoords(e);
+      startPointerX = pt.x;
+      startPointerY = pt.y;
+
+      if (hitCaption(pt.x, pt.y)) {
+        dragTarget = 'caption';
+        startObjX = state.captionX;
+        startObjY = state.captionY;
+      } else if (state.mediaType !== 'default') {
+        dragTarget = 'media';
+        startObjX = state.panX;
+        startObjY = state.panY;
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const pt = getCanvasCoords(e);
+      if (!dragTarget) {
+        canvas.style.cursor = hitCaption(pt.x, pt.y) ? 'move' : (state.mediaType !== 'default' ? 'grab' : 'default');
+        return;
+      }
+
+      const dx = pt.x - startPointerX;
+      const dy = pt.y - startPointerY;
+
+      if (dragTarget === 'caption') {
+        state.captionX = startObjX + dx;
+        state.captionY = startObjY + dy;
+        if (Math.abs(state.captionX - CANVAS_DIM / 2) < 20) {
+          state.captionX = CANVAS_DIM / 2;
+          state.isSnappedCenter = true;
+        } else {
+          state.isSnappedCenter = false;
+        }
+      } else if (dragTarget === 'media') {
+        state.panX = startObjX + dx;
+        state.panY = startObjY + dy;
+        clampMediaPan();
+      }
+    });
+
+    function endDrag(e) {
+      if (dragTarget) {
+        dragTarget = null;
+        state.isSnappedCenter = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    /**
+     * ============================================================================
+     * 6. SỰ KIỆN GIAO DIỆN & TẢI LÊN MEDIA
+     * ============================================================================
+     */
+    function resetCropTransform() {
+      state.zoom = 1.0;
+      state.panX = 0;
+      state.panY = 0;
+      document.getElementById('rngZoom').value = 1.0;
+      document.getElementById('lblZoom').textContent = '1.00x';
+      document.getElementById('rngPanX').value = 0;
+      document.getElementById('lblPanX').textContent = '0';
+      document.getElementById('rngPanY').value = 0;
+      document.getElementById('lblPanY').textContent = '0';
+    }
+
+    document.getElementById('mediaFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      resetCropTransform();
+
+      if (file.type.startsWith('image/')) {
+        bgVideo.pause();
+        document.getElementById('videoBar').classList.add('hidden');
+        document.getElementById('btnDurAuto').classList.add('hidden');
+
+        const img = new Image();
+        img.onload = () => {
+          state.imageObj = img;
+          state.mediaType = 'image';
+          updateFileSizeEstimate();
+          showToast('Đã tải ảnh! Vuốt trên ảnh để chọn vùng cắt 1:1');
+        };
+        img.src = url;
+      } else if (file.type.startsWith('video/')) {
+        bgVideo.src = url;
+        bgVideo.muted = false;
+        bgVideo.onloadedmetadata = () => {
+          state.mediaType = 'video';
+          bgVideo.play();
+          document.getElementById('videoBar').classList.remove('hidden');
+          document.getElementById('btnDurAuto').classList.remove('hidden');
+          document.getElementById('txtPlayPause').textContent = '⏸';
+          document.getElementById('txtMute').textContent = '🔊';
+          updateFileSizeEstimate();
+          showToast('Đã tải video! Vuốt trên video để chọn vùng cắt');
+        };
+      }
+    });
+
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      if (bgVideo.paused) {
+        bgVideo.play();
+        document.getElementById('txtPlayPause').textContent = '⏸';
+      } else {
+        bgVideo.pause();
+        document.getElementById('txtPlayPause').textContent = '▶';
+      }
+    });
+
+    document.getElementById('btnMute').addEventListener('click', () => {
+      bgVideo.muted = !bgVideo.muted;
+      document.getElementById('txtMute').textContent = bgVideo.muted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('btnResetAllPos').addEventListener('click', () => {
+      state.captionX = 540;
+      state.captionY = 870;
+      resetCropTransform();
+      showToast('Đã căn giữa Caption và khung cắt');
+    });
+
+    document.getElementById('btnResetCrop').addEventListener('click', () => {
+      resetCropTransform();
+      showToast('Đã đặt lại khung cắt 1:1');
+    });
+
+    // Điều khiển Caption
+    document.getElementById('chkShowCaption').addEventListener('change', e => state.showCaption = e.target.checked);
+
+    const txtCaption = document.getElementById('txtCaption');
+    txtCaption.addEventListener('input', e => state.captionText = e.target.value);
+
+    document.querySelectorAll('.emoji-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const icon = btn.textContent;
+        const s = txtCaption.selectionStart;
+        const end = txtCaption.selectionEnd;
+        txtCaption.value = txtCaption.value.slice(0, s) + icon + txtCaption.value.slice(end);
+        state.captionText = txtCaption.value;
+        txtCaption.focus();
+        txtCaption.selectionStart = txtCaption.selectionEnd = s + icon.length;
+      });
+    });
+
+    document.getElementById('selFont').addEventListener('change', e => state.fontFamily = e.target.value);
+
+    document.getElementById('rngFontSize').addEventListener('input', e => {
+      state.fontSize = parseInt(e.target.value, 10);
+      document.getElementById('lblFontSize').textContent = `${state.fontSize}px`;
+    });
+
+    document.getElementById('clrText').addEventListener('input', e => state.textColor = e.target.value);
+
+    // Preset màu Locket Gold
+    document.querySelectorAll('.preset-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-item').forEach(b => b.classList.remove('active', 'ring-2', 'ring-amber-400'));
+        btn.classList.add('active', 'ring-2', 'ring-amber-400');
+        const t = PRESET_THEMES[btn.dataset.preset];
+        if (t) {
+          state.color1 = t.c1;
+          state.color2 = t.c2;
+          state.textColor = t.text;
+          state.bgOpacity = t.op;
+          document.getElementById('clrGrad1').value = t.c1;
+          document.getElementById('clrGrad2').value = t.c2;
+          document.getElementById('clrText').value = t.text;
+          document.getElementById('rngBgOpacity').value = Math.round(t.op * 100);
+          document.getElementById('lblBgOpacity').textContent = `${Math.round(t.op * 100)}%`;
+        }
+      });
+    });
+
+    document.getElementById('clrGrad1').addEventListener('input', e => state.color1 = e.target.value);
+    document.getElementById('clrGrad2').addEventListener('input', e => state.color2 = e.target.value);
+    document.getElementById('btnSwapColor').addEventListener('click', () => {
+      const tmp = state.color1;
+      state.color1 = state.color2;
+      state.color2 = tmp;
+      document.getElementById('clrGrad1').value = state.color1;
+      document.getElementById('clrGrad2').value = state.color2;
+    });
+
+    document.getElementById('rngBgOpacity').addEventListener('input', e => {
+      state.bgOpacity = parseInt(e.target.value, 10) / 100;
+      document.getElementById('lblBgOpacity').textContent = `${e.target.value}%`;
+    });
+
+    // Hiệu ứng tuyết rơi
+    document.querySelectorAll('.effect-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.effect-item').forEach(b => {
+          b.classList.remove('active', 'ring-2', 'ring-sky-400', 'bg-sky-500/10', 'border-sky-500/40');
+          b.classList.add('bg-zinc-950', 'border-zinc-800');
+        });
+        btn.classList.remove('bg-zinc-950', 'border-zinc-800');
+        btn.classList.add('active', 'ring-2', 'ring-sky-400', 'bg-sky-500/10', 'border-sky-500/40');
+        state.effectMode = btn.dataset.effect;
+      });
+    });
+
+    document.getElementById('rngSnowSize').addEventListener('input', e => {
+      state.snowSize = parseFloat(e.target.value);
+      document.getElementById('lblSnowSize').textContent = `${state.snowSize.toFixed(1)}x`;
+    });
+
+    document.getElementById('rngSnowDensity').addEventListener('input', e => {
+      state.snowDensity = parseInt(e.target.value, 10);
+      document.getElementById('lblSnowDensity').textContent = `${state.snowDensity}%`;
+    });
+
+    document.getElementById('rngSnowSpeed').addEventListener('input', e => {
+      state.snowSpeed = parseFloat(e.target.value);
+      document.getElementById('lblSnowSpeed').textContent = `${state.snowSpeed.toFixed(1)}x`;
+    });
+
+    // Zoom & Pan nền
+    document.getElementById('rngZoom').addEventListener('input', e => {
+      state.zoom = parseFloat(e.target.value);
+      document.getElementById('lblZoom').textContent = `${state.zoom.toFixed(2)}x`;
+      clampMediaPan();
+    });
+
+    document.getElementById('rngPanX').addEventListener('input', e => {
+      state.panX = parseInt(e.target.value, 10);
+      clampMediaPan();
+    });
+
+    document.getElementById('rngPanY').addEventListener('input', e => {
+      state.panY = parseInt(e.target.value, 10);
+      clampMediaPan();
+    });
+
+    /**
+     * ============================================================================
+     * 7. XUẤT ẢNH PNG & VIDEO TỐI ƯU DƯỚI 6MB
+     * ============================================================================
+     */
+    function getExportSeconds() {
+      if (state.exportDur === 'auto' && state.mediaType === 'video' && bgVideo.duration) {
+        return Math.min(bgVideo.duration, 30);
+      }
+      return parseInt(state.exportDur, 10) || 5;
+    }
+
+    function getUnder6MBConfig(seconds) {
+      // Mục tiêu tối đa 5.2 MB để file thực tế luôn an toàn < 6.0 MB
+      const MAX_BYTES = 5.2 * 1024 * 1024;
+      const audioBps = 128000;
+      const rawBps = (MAX_BYTES * 8) / seconds - audioBps;
+      const videoBps = Math.max(650000, Math.min(4500000, Math.floor(rawBps)));
+      const resolution = seconds > 15 ? 720 : 1080;
+      const estMB = (((videoBps + audioBps) * seconds) / 8 / (1024 * 1024)).toFixed(1);
+      return { videoBps, resolution, estMB };
+    }
+
+    function updateFileSizeEstimate() {
+      const sec = getExportSeconds();
+      const { estMB } = getUnder6MBConfig(sec);
+      document.getElementById('lblEstFileSize').textContent = `~${estMB} MB (Luôn < 6MB)`;
+      document.getElementById('badgeEstSize').textContent = `~${estMB}MB`;
+    }
+
+    document.querySelectorAll('.dur-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dur-chip').forEach(b => {
+          b.classList.remove('active', 'bg-amber-500', 'text-zinc-950', 'font-bold');
+          b.classList.add('bg-zinc-800', 'text-zinc-300', 'font-medium');
+        });
+        btn.classList.remove('bg-zinc-800', 'text-zinc-300', 'font-medium');
+        btn.classList.add('active', 'bg-amber-500', 'text-zinc-950', 'font-bold');
+        state.exportDur = btn.dataset.dur;
+        updateFileSizeEstimate();
+      });
+    });
+
+    function saveFile(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+
+    // Xuất ảnh PNG 1080x1080
+    function exportPNG() {
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        saveFile(url, `locket-caption-${Date.now()}.png`);
+        showToast('Đã tải xuống ảnh PNG 1080×1080!');
+      }, 'image/png', 1.0);
+    }
+
+    document.getElementById('btnDownloadImg').addEventListener('click', exportPNG);
+    document.getElementById('btnHeaderImg').addEventListener('click', exportPNG);
+
+    // Xuất Video (< 6MB)
+    let recorder = null;
+    let progressTimer = null;
+    let scaleLoopId = null;
+
+    function exportVideo() {
+      if (state.isRecording) return;
+
+      const sec = getExportSeconds();
+      const durationMs = sec * 1000;
+      const { videoBps, resolution } = getUnder6MBConfig(sec);
+
+      if (state.mediaType === 'video') {
+        bgVideo.currentTime = 0;
+        bgVideo.play();
+      }
+
+      const candidates = [
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      const mimeType = candidates.find(m => MediaRecorder.isTypeSupported(m));
+      if (!mimeType) {
+        showToast('Trình duyệt chưa hỗ trợ xuất Video.');
+        return;
+      }
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+      let recordCanvas = canvas;
+      if (resolution !== CANVAS_DIM) {
+        recordCanvas = document.createElement('canvas');
+        recordCanvas.width = resolution;
+        recordCanvas.height = resolution;
+        const rCtx = recordCanvas.getContext('2d');
+        const copyLoop = () => {
+          if (!state.isRecording) return;
+          rCtx.drawImage(canvas, 0, 0, resolution, resolution);
+          scaleLoopId = requestAnimationFrame(copyLoop);
+        };
+        state.isRecording = true;
+        copyLoop();
+      }
+
+      const stream = recordCanvas.captureStream(30);
+      try {
+        if (state.mediaType === 'video' && !bgVideo.muted && bgVideo.captureStream) {
+          const audioTracks = bgVideo.captureStream().getAudioTracks();
+          if (audioTracks.length) stream.addTrack(audioTracks[0]);
+        }
+      } catch (_) {}
+
+      const chunks = [];
+      try {
+        recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: videoBps });
+      } catch (_) {
+        recorder = new MediaRecorder(stream);
+      }
+
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        clearInterval(progressTimer);
+        if (scaleLoopId) cancelAnimationFrame(scaleLoopId);
+        document.getElementById('modalExport').classList.add('hidden');
+        state.isRecording = false;
+
+        if (chunks.length) {
+          const blob = new Blob(chunks, { type: mimeType });
+          const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+          saveFile(URL.createObjectURL(blob), `locket-snow-${Date.now()}.${ext}`);
+          showToast(`Đã tải video (${sizeMB} MB • .${ext.toUpperCase()})!`);
+        }
+      };
+
+      state.isRecording = true;
+      const modal = document.getElementById('modalExport');
+      const bar = document.getElementById('barExportProgress');
+      const pct = document.getElementById('txtExportPercent');
+      modal.classList.remove('hidden');
+      bar.style.width = '0%';
+      pct.textContent = '0%';
+
+      recorder.start(100);
+      const t0 = Date.now();
+
+      progressTimer = setInterval(() => {
+        const elapsed = Date.now() - t0;
+        const p = Math.min(100, Math.round((elapsed / durationMs) * 100));
+        bar.style.width = `${p}%`;
+        pct.textContent = `${p}%`;
+        if (elapsed >= durationMs && recorder && recorder.state === 'recording') {
+          recorder.stop();
+        }
+      }, 80);
+    }
+
+    document.getElementById('btnDownloadVid').addEventListener('click', exportVideo);
+    document.getElementById('btnHeaderVid').addEventListener('click', exportVideo);
+
+    document.getElementById('btnCancelVideo').addEventListener('click', () => {
+      if (recorder && recorder.state === 'recording') {
+        recorder.onstop = () => {
+          clearInterval(progressTimer);
+          if (scaleLoopId) cancelAnimationFrame(scaleLoopId);
+          document.getElementById('modalExport').classList.add('hidden');
+          state.isRecording = false;
+          showToast('Đã hủy xuất video');
+        };
+        recorder.stop();
+      }
+    });
+
+    // Toast thông báo
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastNotification');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2600);
+    }
+
+    // Khởi chạy
+    window.onload = function() {
+      initParticles();
+      updateFileSizeEstimate();
+      renderLoop();
+    };
+  </script>
+</body>
+</html>
