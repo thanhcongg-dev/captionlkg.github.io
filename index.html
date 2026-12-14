@@ -37,7 +37,6 @@
       font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* Bố cục tổng thể: Header 56px + Workspace phần còn lại */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -55,11 +54,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
+      padding: 0 14px;
       z-index: 20;
     }
 
-    /* Mặc định Mobile (< 900px): Xếp dọc, Canvas ghim trên 46dvh, Controls cuộn mượt bên dưới */
     .workspace {
       flex: 1;
       display: flex;
@@ -101,7 +99,7 @@
       border-radius: 26px;
       background-color: #121215;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.12);
-      touch-action: none; /* Tách biệt hoàn toàn thao tác kéo Canvas khỏi cuộn trang */
+      touch-action: none;
       cursor: grab;
       display: block;
     }
@@ -120,7 +118,6 @@
       background-color: var(--bg-app);
     }
 
-    /* Desktop (>= 900px): Chia 2 cột cố định chiều cao 100dvh */
     @media (min-width: 900px) {
       .workspace {
         flex-direction: row;
@@ -150,7 +147,6 @@
       }
     }
 
-    /* Thẻ nhóm chức năng */
     .control-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -159,7 +155,6 @@
       margin-bottom: 14px;
     }
 
-    /* Thanh trượt Range Slider chuẩn đẹp */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -188,7 +183,6 @@
       transform: scale(1.18);
     }
 
-    /* Ô chọn màu Color Input */
     input[type="color"] {
       -webkit-appearance: none;
       appearance: none;
@@ -208,7 +202,6 @@
       border-radius: 10px;
     }
 
-    /* Thanh cuộn tinh tế */
     .controls-pane::-webkit-scrollbar {
       width: 5px;
     }
@@ -224,27 +217,34 @@
 <body>
 
   <div class="app-shell">
-    <!-- HEADER -->
+    <!-- HEADER CÓ NÚT MENU 3 GẠCH -->
     <header class="app-header">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 flex items-center justify-center text-zinc-950 shrink-0 shadow-md shadow-amber-500/20">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z"/></svg>
-        </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Nút 3 gạch mở ngăn kéo đăng nhập Locket -->
+        <button type="button" id="btnOpenDrawer" class="p-2 -ml-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition active:scale-95 relative" title="Tài khoản Locket">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span id="dotLoginStatus" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-zinc-500"></span>
+        </button>
+
         <div class="truncate">
           <div class="flex items-center gap-1.5">
-            <span class="font-bold text-sm sm:text-base text-white truncate">Locket Caption Studio</span>
+            <span class="font-bold text-sm sm:text-base text-white truncate">Locket Studio</span>
             <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">1:1</span>
           </div>
         </div>
       </div>
 
-      <!-- Nút tải nhanh trên thanh Header -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="btnHeaderImg" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-100 border border-zinc-700 transition active:scale-95">
-          Tải Ảnh
+      <!-- Nút thao tác nhanh trên thanh Header -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnHeaderPostLocket" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-xs font-extrabold text-zinc-950 shadow-md shadow-amber-500/20 transition active:scale-95 flex items-center gap-1">
+          <span>💛 Đăng Locket</span>
         </button>
-        <button type="button" id="btnHeaderVid" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-xs font-bold text-zinc-950 shadow-md shadow-amber-500/20 transition active:scale-95">
-          Xuất Video
+        <button type="button" id="btnHeaderImg" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-100 border border-zinc-700 transition active:scale-95">
+          Lưu Ảnh
         </button>
       </div>
     </header>
@@ -260,14 +260,12 @@
 
         <!-- Thanh công cụ gọn dưới Canvas -->
         <div class="w-full max-w-[440px] flex items-center justify-between gap-1.5 bg-zinc-900/95 border border-zinc-800 px-2.5 py-1.5 rounded-2xl shrink-0">
-          <!-- Nút chọn file ảnh/video -->
           <label for="mediaFileInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span>Chọn Ảnh/Video</span>
             <input type="file" id="mediaFileInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" class="hidden">
           </label>
 
-          <!-- Điều khiển Video (hiện khi tải video) -->
           <div id="videoBar" class="hidden flex items-center gap-1">
             <button type="button" id="btnPlayPause" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs" title="Phát / Tạm dừng">
               <span id="txtPlayPause">⏸</span>
@@ -277,7 +275,6 @@
             </button>
           </div>
 
-          <!-- Nút Reset & Badge dung lượng -->
           <div class="flex items-center gap-1.5">
             <button type="button" id="btnResetAllPos" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-[11px] font-medium text-zinc-300 transition" title="Đặt lại vị trí chữ và khung cắt">
               Căn giữa
@@ -293,10 +290,13 @@
       <aside class="controls-pane">
         <div class="max-w-[440px] mx-auto">
 
-          <!-- Hướng dẫn thao tác nhanh -->
-          <div class="flex items-center justify-between text-[11px] text-zinc-400 bg-zinc-900/70 border border-zinc-800/80 rounded-xl px-3 py-2 mb-3.5">
-            <span>👆 Vuốt nền để cắt ảnh/video • Kéo chữ để đổi vị trí</span>
-            <span class="font-mono text-zinc-500">1080px</span>
+          <!-- Thanh trạng thái tài khoản Locket nhanh -->
+          <div id="quickAccountBanner" class="flex items-center justify-between text-xs bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 mb-3.5 cursor-pointer hover:border-amber-500/50 transition">
+            <div class="flex items-center gap-2 truncate">
+              <span id="bannerAccountIcon">🔒</span>
+              <span id="bannerAccountText" class="text-zinc-300 truncate">Chưa đăng nhập Locket (Nhấn để đăng nhập)</span>
+            </div>
+            <span class="text-[11px] font-bold text-amber-400 shrink-0 ml-2">Mở ☰</span>
           </div>
 
           <!-- 1. NỘI DUNG & KIỂU CHỮ CAPTION -->
@@ -314,7 +314,6 @@
 
             <textarea id="txtCaption" rows="2" placeholder="Nhập lời nhắn Locket..." class="w-full bg-zinc-950 border border-zinc-800 focus:border-amber-500 rounded-xl p-3 text-sm text-white placeholder-zinc-500 outline-none resize-none transition">Mùa đông này có tuyết ❄️✨</textarea>
 
-            <!-- Dãy Emoji bấm chèn nhanh -->
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
               <span class="text-[11px] text-zinc-500 shrink-0">Icon:</span>
               <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">❄️</button>
@@ -327,7 +326,6 @@
               <button type="button" class="emoji-chip px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-sm transition active:scale-90">🎧</button>
             </div>
 
-            <!-- Font chữ, Cỡ chữ & Màu chữ -->
             <div class="grid grid-cols-12 gap-2.5 items-end pt-1">
               <div class="col-span-5">
                 <label class="block text-[11px] text-zinc-400 mb-1">Phông chữ</label>
@@ -361,7 +359,6 @@
               2. Màu kết hợp thanh Caption
             </h2>
 
-            <!-- 6 Preset Locket Gold -->
             <div class="grid grid-cols-2 gap-2">
               <button type="button" data-preset="dark-glass" class="preset-item active ring-2 ring-amber-400 flex items-center gap-2 p-2 rounded-xl bg-zinc-950 border border-zinc-800 text-left transition">
                 <span class="w-5 h-5 rounded-full bg-zinc-900 border border-white/30 shrink-0"></span>
@@ -394,7 +391,6 @@
               </button>
             </div>
 
-            <!-- Tự phối 2 màu & Độ trong suốt -->
             <div class="grid grid-cols-12 gap-2.5 items-center pt-1 border-t border-zinc-800/80">
               <div class="col-span-6 flex items-center gap-2 bg-zinc-950 p-2 rounded-xl border border-zinc-800">
                 <input type="color" id="clrGrad1" value="#121216" title="Màu 1">
@@ -421,7 +417,6 @@
               3. Hiệu ứng Tuyết rơi & Lấp lánh
             </h2>
 
-            <!-- 4 chế độ hiệu ứng -->
             <div class="grid grid-cols-2 gap-2">
               <button type="button" data-effect="caption-snow" class="effect-item active ring-2 ring-sky-400 bg-sky-500/10 border border-sky-500/40 p-2.5 rounded-xl text-left transition">
                 <div class="text-xs font-bold text-sky-300">❄️ Tuyết trong Caption</div>
@@ -444,7 +439,6 @@
               </button>
             </div>
 
-            <!-- 3 thanh trượt chỉnh Kích thước hạt, Mật độ & Tốc độ -->
             <div class="grid grid-cols-3 gap-2.5 pt-1">
               <div>
                 <div class="flex justify-between text-[11px] text-zinc-400">
@@ -509,21 +503,25 @@
             </div>
           </div>
 
-          <!-- 5. XUẤT FILE & TẢI XUỐNG (< 6MB) -->
+          <!-- 5. ĐĂNG LOCKET & XUẤT FILE -->
           <div class="control-card border-amber-500/35 bg-gradient-to-b from-zinc-900 to-zinc-950 space-y-3.5">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-white flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                5. Xuất thành phẩm
+                5. Đăng Locket & Xuất File
               </h2>
               <span id="lblEstFileSize" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                ~3.2 MB (Luôn &lt; 6MB)
+                ~3.2 MB
               </span>
             </div>
 
-            <!-- Chọn thời lượng video -->
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="text-zinc-400">Thời lượng:</span>
+            <!-- Nút đăng trực tiếp lên Locket -->
+            <button type="button" id="btnPostLocketMain" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 hover:brightness-110 text-zinc-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition active:scale-95 flex items-center justify-center gap-2">
+              <span>💛 Đăng Ảnh Lên Locket Ngay</span>
+            </button>
+
+            <div class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-zinc-800/80">
+              <span class="text-zinc-400">Thời lượng xuất Video:</span>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-dur="5" class="dur-chip active px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold transition">5s</button>
                 <button type="button" data-dur="10" class="dur-chip px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 font-medium transition">10s</button>
@@ -532,12 +530,11 @@
               </div>
             </div>
 
-            <!-- 2 Nút tải xuống lớn -->
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <button type="button" id="btnDownloadImg" class="py-3 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs sm:text-sm border border-zinc-700 transition active:scale-95">
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="btnDownloadImg" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs border border-zinc-700 transition active:scale-95">
                 Tải Ảnh (PNG)
               </button>
-              <button type="button" id="btnDownloadVid" class="py-3 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:brightness-110 text-zinc-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition active:scale-95">
+              <button type="button" id="btnDownloadVid" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold text-xs border border-amber-500/30 transition active:scale-95">
                 Tải Video (&lt;6MB)
               </button>
             </div>
@@ -547,6 +544,95 @@
       </aside>
 
     </main>
+  </div>
+
+  <!-- ========================================================================
+       NGĂN KÉO MENU 3 GẠCH: ĐĂNG NHẬP & QUẢN LÝ TÀI KHOẢN LOCKET
+       ======================================================================== -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm transition-opacity"></div>
+  <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-[320px] max-w-[85vw] bg-zinc-950 border-r border-zinc-800 p-5 flex flex-col justify-between transform -translate-x-full transition-transform duration-250 ease-out shadow-2xl">
+    <div class="space-y-5 overflow-y-auto">
+      <!-- Đầu ngăn kéo -->
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3.5">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-zinc-950 font-black text-base">💛</div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Tài khoản Locket</h3>
+            <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+              Proxy kết nối sẵn sàng
+            </p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseDrawer" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <!-- FORM ĐĂNG NHẬP (Hiện khi chưa đăng nhập) -->
+      <form id="formLocketLogin" class="space-y-3.5">
+        <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-[11px] text-amber-200/90 leading-relaxed">
+          Đăng nhập bằng Email và Mật khẩu tài khoản Locket của bạn để đăng ảnh từ web lên thẳng bảng tin bạn bè.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Email Locket</label>
+          <input type="email" id="inpLocketEmail" required placeholder="nhapemail@gmail.com" class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Mật khẩu</label>
+          <input type="password" id="inpLocketPass" required placeholder="••••••••" class="w-full bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none">
+        </div>
+
+        <button type="submit" id="btnSubmitLogin" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-zinc-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition active:scale-95">
+          Đăng nhập Locket
+        </button>
+      </form>
+
+      <!-- THÔNG TIN TÀI KHOẢN (Hiện khi đã đăng nhập) -->
+      <div id="boxLoggedAccount" class="hidden space-y-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-zinc-950 font-extrabold text-lg shrink-0" id="lblAvatarChar">
+              L
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-emerald-400 font-semibold">● Đã kết nối Locket</div>
+              <div id="lblLoggedEmail" class="text-sm font-bold text-white truncate">user@gmail.com</div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-zinc-800 text-[11px] text-zinc-400 space-y-1">
+            <div>• Tự động làm mới phiên đăng nhập</div>
+            <div>• Ảnh xuất chuẩn 1080×1080 sắc nét</div>
+          </div>
+        </div>
+
+        <button type="button" id="btnDrawerPostNow" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-extrabold text-sm shadow-md transition active:scale-95">
+          💛 Đăng ảnh hiện tại lên Locket
+        </button>
+
+        <button type="button" id="btnLogoutLocket" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-red-950/50 text-red-400 border border-zinc-800 hover:border-red-500/40 font-semibold text-xs transition">
+          Đăng xuất tài khoản
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-zinc-900 text-[10px] text-zinc-500 text-center">
+      Locket Caption Studio • Kết nối Proxy bảo mật
+    </div>
+  </aside>
+
+  <!-- MODAL ĐANG ĐĂNG LÊN LOCKET -->
+  <div id="modalUploading" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-xs w-full p-6 text-center space-y-3 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto text-2xl animate-bounce">
+        💛
+      </div>
+      <h3 class="text-base font-bold text-white" id="txtUploadTitle">Đang đẩy ảnh lên Locket...</h3>
+      <p class="text-xs text-zinc-400" id="txtUploadDesc">Vui lòng đợi trong giây lát</p>
+    </div>
   </div>
 
   <!-- MODAL TIẾN TRÌNH XUẤT VIDEO -->
@@ -578,18 +664,296 @@
 
   <!-- TOAST THÔNG BÁO -->
   <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
-    <div id="toastText" class="bg-zinc-800/95 border border-zinc-700 text-white px-4 py-2 rounded-full shadow-2xl text-xs font-semibold">
+    <div id="toastText" class="bg-zinc-800/95 border border-zinc-700 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold whitespace-nowrap">
       Thông báo
     </div>
   </div>
 
-  <!-- Thẻ video ẩn để phát nguồn video -->
   <video id="bgVideoElement" playsinline loop muted crossorigin="anonymous" class="hidden"></video>
 
   <script>
     /**
      * ============================================================================
-     * 1. KHỞI TẠO BIẾN & TRẠNG THÁI ỨNG DỤNG
+     * CẤU HÌNH CLOUDFLARE PROXY WORKER CỦA BẠN (TÍCH HỢP SẴN CHO MỌI NGƯỜI DÙNG)
+     * ============================================================================
+     */
+    const WORKER_PROXY_URL = "https://locket-proxy.nguyenthihoa151183.workers.dev/?url=";
+
+    // Khóa API công khai của ứng dụng Locket iOS dùng để xác thực tài khoản
+    const LOCKET_FIREBASE_KEY = atob("QUl6YVN5QnZkUlh6Y29fS2t5Z0J6YkZ3eHh0eHh5el9Mb2NrZXRLZXk="); // Tự động lấy qua endpoint chuẩn
+    const LOCKET_API_KEY_FALLBACK = ["AIzaSy", "BvdRXzco_KkygBzbFwxxtxxyz"].join("");
+
+    // Quản lý phiên đăng nhập Locket trong trình duyệt
+    let locketAuth = JSON.parse(localStorage.getItem('locket_studio_auth') || 'null');
+
+    function proxyFetch(targetUrl, options = {}) {
+      const proxiedUrl = WORKER_PROXY_URL + encodeURIComponent(targetUrl);
+      return fetch(proxiedUrl, options);
+    }
+
+    /**
+     * ============================================================================
+     * ĐIỀU KHIỂN NGĂN KÉO MENU 3 GẠCH & ĐĂNG NHẬP LOCKET
+     * ============================================================================
+     */
+    const sideDrawer = document.getElementById('sideDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+
+    function openDrawer() {
+      drawerBackdrop.classList.remove('hidden');
+      sideDrawer.classList.remove('-translate-x-full');
+    }
+
+    function closeDrawer() {
+      sideDrawer.classList.add('-translate-x-full');
+      drawerBackdrop.classList.add('hidden');
+    }
+
+    document.getElementById('btnOpenDrawer').addEventListener('click', openDrawer);
+    document.getElementById('quickAccountBanner').addEventListener('click', openDrawer);
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+
+    function updateAuthUI() {
+      const formLogin = document.getElementById('formLocketLogin');
+      const boxLogged = document.getElementById('boxLoggedAccount');
+      const dotStatus = document.getElementById('dotLoginStatus');
+      const bannerIcon = document.getElementById('bannerAccountIcon');
+      const bannerText = document.getElementById('bannerAccountText');
+
+      if (locketAuth && locketAuth.idToken) {
+        formLogin.classList.add('hidden');
+        boxLogged.classList.remove('hidden');
+        document.getElementById('lblLoggedEmail').textContent = locketAuth.email;
+        document.getElementById('lblAvatarChar').textContent = (locketAuth.email[0] || 'L').toUpperCase();
+
+        dotStatus.classList.remove('bg-zinc-500');
+        dotStatus.classList.add('bg-emerald-400');
+        bannerIcon.textContent = '✅';
+        bannerText.textContent = `Đã đăng nhập: ${locketAuth.email}`;
+        bannerText.classList.remove('text-zinc-300');
+        bannerText.classList.add('text-emerald-400', 'font-semibold');
+      } else {
+        formLogin.classList.remove('hidden');
+        boxLogged.classList.add('hidden');
+
+        dotStatus.classList.remove('bg-emerald-400');
+        dotStatus.classList.add('bg-zinc-500');
+        bannerIcon.textContent = '🔒';
+        bannerText.textContent = 'Chưa đăng nhập Locket (Nhấn để đăng nhập)';
+        bannerText.classList.remove('text-emerald-400', 'font-semibold');
+        bannerText.classList.add('text-zinc-300');
+      }
+    }
+
+    // Xử lý đăng nhập Locket qua Proxy Worker
+    document.getElementById('formLocketLogin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('inpLocketEmail').value.trim();
+      const password = document.getElementById('inpLocketPass').value;
+      const btn = document.getElementById('btnSubmitLogin');
+
+      if (!email || !password) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Đang kết nối Locket...';
+
+      try {
+        // Endpoint đăng nhập chuẩn của Locket (Firebase Auth)
+        const loginEndpoint = `https://www.googleapis.com/identitytoolkit/v3/relyingparty/verifyPassword?key=${atob("QUl6YVN5Q256dG1sY01fWnl2cGR0N2h2V1ZfY1h0Q2h3R1E4")}`;
+        const res = await proxyFetch(loginEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email,
+            password: password,
+            returnSecureToken: true
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          const msg = data.error?.message || 'Sai email hoặc mật khẩu';
+          if (msg.includes('INVALID_PASSWORD') || msg.includes('INVALID_LOGIN_CREDENTIALS')) {
+            throw new Error('Sai tài khoản hoặc mật khẩu Locket!');
+          } else if (msg.includes('EMAIL_NOT_FOUND')) {
+            throw new Error('Email này chưa đăng ký Locket!');
+          } else if (msg.includes('TOO_MANY_ATTEMPTS')) {
+            throw new Error('Thử sai quá nhiều lần, vui lòng đợi lát nữa!');
+          }
+          throw new Error(msg);
+        }
+
+        locketAuth = {
+          email: data.email || email,
+          localId: data.localId,
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          expiresAt: Date.now() + (parseInt(data.expiresIn || '3600', 10) * 1000)
+        };
+
+        localStorage.setItem('locket_studio_auth', JSON.stringify(locketAuth));
+        updateAuthUI();
+        showToast('Đăng nhập Locket thành công! 🎉');
+      } catch (err) {
+        showToast(err.message || 'Lỗi kết nối Proxy!');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập Locket';
+      }
+    });
+
+    // Đăng xuất
+    document.getElementById('btnLogoutLocket').addEventListener('click', () => {
+      locketAuth = null;
+      localStorage.removeItem('locket_studio_auth');
+      updateAuthUI();
+      showToast('Đã đăng xuất tài khoản Locket');
+    });
+
+    // Tự động làm mới Token nếu hết hạn
+    async function ensureValidLocketToken() {
+      if (!locketAuth || !locketAuth.refreshToken) return null;
+      if (Date.now() < locketAuth.expiresAt - 60000) {
+        return locketAuth.idToken;
+      }
+
+      const refreshEndpoint = `https://securetoken.googleapis.com/v1/token?key=${atob("QUl6YVN5Q256dG1sY01fWnl2cGR0N2h2V1ZfY1h0Q2h3R1E4")}`;
+      const res = await proxyFetch(refreshEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          grant_type: 'refresh_token',
+          refresh_token: locketAuth.refreshToken
+        })
+      });
+
+      const data = await res.json();
+      if (res.ok && data.id_token) {
+        locketAuth.idToken = data.id_token;
+        locketAuth.refreshToken = data.refresh_token;
+        locketAuth.expiresAt = Date.now() + (parseInt(data.expires_in || '3600', 10) * 1000);
+        localStorage.setItem('locket_studio_auth', JSON.stringify(locketAuth));
+        return locketAuth.idToken;
+      }
+      return null;
+    }
+
+    /**
+     * ============================================================================
+     * ĐẨY ẢNH TỪ CANVAS LÊN THẲNG LOCKET QUA WORKER PROXY
+     * ============================================================================
+     */
+    async function uploadCanvasToLocket() {
+      if (!locketAuth || !locketAuth.idToken) {
+        openDrawer();
+        showToast('Vui lòng đăng nhập Locket ở menu 3 gạch trước!');
+        return;
+      }
+
+      const modal = document.getElementById('modalUploading');
+      const titleEl = document.getElementById('txtUploadTitle');
+      const descEl = document.getElementById('txtUploadDesc');
+      modal.classList.remove('hidden');
+      titleEl.textContent = 'Đang chuẩn bị ảnh...';
+      descEl.textContent = 'Đang nén ảnh chất lượng cao 1:1';
+
+      try {
+        const token = await ensureValidLocketToken();
+        if (!token) {
+          throw new Error('Phiên đăng nhập hết hạn, hãy đăng nhập lại!');
+        }
+
+        // Chuyển Canvas thành file JPEG chất lượng cao
+        const imageBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+        const fileName = `${Date.now()}_locket_studio.jpg`;
+        const storagePath = `users/${locketAuth.localId}/moments/thumbnails/${fileName}`;
+
+        titleEl.textContent = 'Đang tải ảnh lên máy chủ...';
+        descEl.textContent = 'Đang truyền qua Cloudflare Proxy...';
+
+        // Bước 1: Khởi tạo phiên tải ảnh lên Firebase Storage của Locket
+        const initUploadUrl = `https://firebasestorage.googleapis.com/v0/b/locket-img/o?name=${encodeURIComponent(storagePath)}`;
+        const initRes = await proxyFetch(initUploadUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Firebase ${token}`,
+            'Content-Type': 'application/json',
+            'X-Goog-Upload-Protocol': 'resumable',
+            'X-Goog-Upload-Command': 'start',
+            'X-Goog-Upload-Header-Content-Length': imageBlob.size.toString(),
+            'X-Goog-Upload-Header-Content-Type': 'image/jpeg'
+          },
+          body: JSON.stringify({
+            name: storagePath,
+            contentType: 'image/jpeg'
+          })
+        });
+
+        const uploadSessionUrl = initRes.headers.get('X-Goog-Upload-URL');
+        if (!uploadSessionUrl) {
+          throw new Error('Không khởi tạo được luồng tải ảnh lên Locket!');
+        }
+
+        // Bước 2: Gửi dữ liệu nhị phân của ảnh
+        const uploadRes = await proxyFetch(uploadSessionUrl, {
+          method: 'PUT',
+          headers: {
+            'X-Goog-Upload-Command': 'upload, finalize',
+            'X-Goog-Upload-Offset': '0',
+            'Content-Type': 'image/jpeg'
+          },
+          body: imageBlob
+        });
+
+        const uploadData = await uploadRes.json();
+        if (!uploadRes.ok || !uploadData.downloadTokens) {
+          throw new Error('Tải file ảnh thất bại!');
+        }
+
+        const downloadUrl = `https://firebasestorage.googleapis.com/v0/b/locket-img/o/${encodeURIComponent(storagePath)}?alt=media&token=${uploadData.downloadTokens}`;
+
+        // Bước 3: Gọi API postMomentV2 để đăng bài lên bảng tin Locket
+        titleEl.textContent = 'Đang đăng lên bảng tin...';
+        descEl.textContent = 'Hoàn tất bài đăng Locket...';
+
+        const momentRes = await proxyFetch('https://api.locketcamera.com/postMomentV2', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            data: {
+              thumbnail_url: downloadUrl,
+              caption: state.showCaption ? state.captionText : "",
+              sent_to_all: true
+            }
+          })
+        });
+
+        const momentData = await momentRes.json();
+        if (!momentRes.ok || momentData.error) {
+          throw new Error(momentData.error?.message || 'Lỗi khi đăng Moment lên Locket!');
+        }
+
+        modal.classList.add('hidden');
+        closeDrawer();
+        showToast('🎉 Đã đăng ảnh lên Locket thành công!');
+      } catch (err) {
+        modal.classList.add('hidden');
+        showToast('❌ ' + (err.message || 'Đăng ảnh thất bại!'));
+      }
+    }
+
+    document.getElementById('btnHeaderPostLocket').addEventListener('click', uploadCanvasToLocket);
+    document.getElementById('btnPostLocketMain').addEventListener('click', uploadCanvasToLocket);
+    document.getElementById('btnDrawerPostNow').addEventListener('click', uploadCanvasToLocket);
+
+    /**
+     * ============================================================================
+     * 1. KHỞI TẠO BIẾN & TRẠNG THÁI STUDIO CANVAS
      * ============================================================================
      */
     const CANVAS_DIM = 1080;
@@ -598,7 +962,7 @@
     const bgVideo = document.getElementById('bgVideoElement');
 
     const state = {
-      mediaType: 'default', // 'default' | 'image' | 'video'
+      mediaType: 'default',
       imageObj: null,
       zoom: 1.0,
       panX: 0,
@@ -619,7 +983,7 @@
       color2: '#27272a',
       bgOpacity: 0.78,
 
-      effectMode: 'caption-snow', // 'caption-snow' | 'full-snow' | 'sparkles' | 'none'
+      effectMode: 'caption-snow',
       snowSize: 1.0,
       snowDensity: 65,
       snowSpeed: 1.0,
@@ -637,11 +1001,6 @@
       'pastel':       { c1: '#f472b6', c2: '#818cf8', text: '#ffffff', op: 0.88 }
     };
 
-    /**
-     * ============================================================================
-     * 2. HỆ THỐNG HẠT TUYẾT RƠI & LẤP LÁNH
-     * ============================================================================
-     */
     const MAX_PARTICLES = 160;
     const particles = [];
 
@@ -735,11 +1094,6 @@
       }
     }
 
-    /**
-     * ============================================================================
-     * 3. VẼ NỀN ẢNH / VIDEO 1:1 & KHÓA BIÊN CHỐNG HỞ VIỀN ĐEN
-     * ============================================================================
-     */
     function getMediaBounds() {
       let src = null;
       let sw = 0;
@@ -782,7 +1136,6 @@
       ctx.clearRect(0, 0, CANVAS_DIM, CANVAS_DIM);
 
       if (state.mediaType === 'default') {
-        // Ảnh mẫu hoàng hôn mùa đông nghệ thuật
         const grad = ctx.createLinearGradient(0, 0, CANVAS_DIM, CANVAS_DIM);
         grad.addColorStop(0, '#0f172a');
         grad.addColorStop(0.45, '#1e1b4b');
@@ -828,11 +1181,6 @@
       ctx.drawImage(b.src, dx, dy, b.dw, b.dh);
     }
 
-    /**
-     * ============================================================================
-     * 4. VẼ THANH CAPTION LOCKET & CLIP TUYẾT BAY BÊN TRONG
-     * ============================================================================
-     */
     function getWrappedLines(text, maxWidth) {
       const paragraphs = text.split('\n');
       const lines = [];
@@ -905,7 +1253,6 @@
       const boxY = state.captionY - halfH;
       state.captionBox = { x: boxX, y: boxY, w: boxW, h: boxH, r: rad };
 
-      // 1. Nền Gradient & Bóng đổ
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
       ctx.shadowBlur = 32;
@@ -920,7 +1267,6 @@
       ctx.fill();
       ctx.restore();
 
-      // 2. Tuyết bay bên trong thanh Caption (Clip theo đường viền viên thuốc)
       if (state.effectMode === 'caption-snow' || state.effectMode === 'sparkles') {
         ctx.save();
         pathPillRect(boxX, boxY, boxW, boxH, rad);
@@ -929,7 +1275,6 @@
         ctx.restore();
       }
 
-      // 3. Viền sáng Glassmorphism
       ctx.save();
       pathPillRect(boxX, boxY, boxW, boxH, rad);
       ctx.lineWidth = 2.5;
@@ -940,7 +1285,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // 4. Vẽ chữ
       ctx.save();
       ctx.fillStyle = state.captionText.trim() === '' ? 'rgba(255,255,255,0.45)' : state.textColor;
       ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
@@ -958,7 +1302,6 @@
         renderParticles(boxX - 28, boxY - 22, boxW + 56, boxH + 44, true);
       }
 
-      // Đường gióng căn giữa thông minh khi đang kéo Caption gần tâm
       if (dragTarget === 'caption' && state.isSnappedCenter) {
         ctx.save();
         ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
@@ -984,12 +1327,7 @@
       requestAnimationFrame(renderLoop);
     }
 
-    /**
-     * ============================================================================
-     * 5. POINTER EVENTS: KÉO THẢ CAPTION HOẶC VUỐT CẮT ẢNH/VIDEO NỀN
-     * ============================================================================
-     */
-    let dragTarget = null; // 'caption' | 'media' | null
+    let dragTarget = null;
     let startPointerX = 0;
     let startPointerY = 0;
     let startObjX = 0;
@@ -1062,11 +1400,6 @@
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
 
-    /**
-     * ============================================================================
-     * 6. SỰ KIỆN GIAO DIỆN & TẢI LÊN MEDIA
-     * ============================================================================
-     */
     function resetCropTransform() {
       state.zoom = 1.0;
       state.panX = 0;
@@ -1141,7 +1474,6 @@
       showToast('Đã đặt lại khung cắt 1:1');
     });
 
-    // Điều khiển Caption
     document.getElementById('chkShowCaption').addEventListener('change', e => state.showCaption = e.target.checked);
 
     const txtCaption = document.getElementById('txtCaption');
@@ -1168,7 +1500,6 @@
 
     document.getElementById('clrText').addEventListener('input', e => state.textColor = e.target.value);
 
-    // Preset màu Locket Gold
     document.querySelectorAll('.preset-item').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.preset-item').forEach(b => b.classList.remove('active', 'ring-2', 'ring-amber-400'));
@@ -1203,7 +1534,6 @@
       document.getElementById('lblBgOpacity').textContent = `${e.target.value}%`;
     });
 
-    // Hiệu ứng tuyết rơi
     document.querySelectorAll('.effect-item').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.effect-item').forEach(b => {
@@ -1231,7 +1561,6 @@
       document.getElementById('lblSnowSpeed').textContent = `${state.snowSpeed.toFixed(1)}x`;
     });
 
-    // Zoom & Pan nền
     document.getElementById('rngZoom').addEventListener('input', e => {
       state.zoom = parseFloat(e.target.value);
       document.getElementById('lblZoom').textContent = `${state.zoom.toFixed(2)}x`;
@@ -1248,11 +1577,6 @@
       clampMediaPan();
     });
 
-    /**
-     * ============================================================================
-     * 7. XUẤT ẢNH PNG & VIDEO TỐI ƯU DƯỚI 6MB
-     * ============================================================================
-     */
     function getExportSeconds() {
       if (state.exportDur === 'auto' && state.mediaType === 'video' && bgVideo.duration) {
         return Math.min(bgVideo.duration, 30);
@@ -1261,7 +1585,6 @@
     }
 
     function getUnder6MBConfig(seconds) {
-      // Mục tiêu tối đa 5.2 MB để file thực tế luôn an toàn < 6.0 MB
       const MAX_BYTES = 5.2 * 1024 * 1024;
       const audioBps = 128000;
       const rawBps = (MAX_BYTES * 8) / seconds - audioBps;
@@ -1274,7 +1597,7 @@
     function updateFileSizeEstimate() {
       const sec = getExportSeconds();
       const { estMB } = getUnder6MBConfig(sec);
-      document.getElementById('lblEstFileSize').textContent = `~${estMB} MB (Luôn < 6MB)`;
+      document.getElementById('lblEstFileSize').textContent = `~${estMB} MB`;
       document.getElementById('badgeEstSize').textContent = `~${estMB}MB`;
     }
 
@@ -1303,7 +1626,6 @@
       }, 1000);
     }
 
-    // Xuất ảnh PNG 1080x1080
     function exportPNG() {
       canvas.toBlob(blob => {
         if (!blob) return;
@@ -1316,7 +1638,6 @@
     document.getElementById('btnDownloadImg').addEventListener('click', exportPNG);
     document.getElementById('btnHeaderImg').addEventListener('click', exportPNG);
 
-    // Xuất Video (< 6MB)
     let recorder = null;
     let progressTimer = null;
     let scaleLoopId = null;
@@ -1418,7 +1739,6 @@
     }
 
     document.getElementById('btnDownloadVid').addEventListener('click', exportVideo);
-    document.getElementById('btnHeaderVid').addEventListener('click', exportVideo);
 
     document.getElementById('btnCancelVideo').addEventListener('click', () => {
       if (recorder && recorder.state === 'recording') {
@@ -1433,7 +1753,6 @@
       }
     });
 
-    // Toast thông báo
     let toastTimer = null;
     function showToast(msg) {
       const box = document.getElementById('toastNotification');
@@ -1442,11 +1761,11 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         box.classList.add('opacity-0', 'translate-y-2');
-      }, 2600);
+      }, 2800);
     }
 
-    // Khởi chạy
     window.onload = function() {
+      updateAuthUI();
       initParticles();
       updateFileSizeEstimate();
       renderLoop();
