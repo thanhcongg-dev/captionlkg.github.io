@@ -220,7 +220,6 @@
     <!-- HEADER CÓ NÚT MENU 3 GẠCH -->
     <header class="app-header">
       <div class="flex items-center gap-2 min-w-0">
-        <!-- Nút 3 gạch mở ngăn kéo đăng nhập Locket -->
         <button type="button" id="btnOpenDrawer" class="p-2 -ml-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition active:scale-95 relative" title="Tài khoản Locket">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -238,7 +237,6 @@
         </div>
       </div>
 
-      <!-- Nút thao tác nhanh trên thanh Header -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="btnHeaderPostLocket" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-xs font-extrabold text-zinc-950 shadow-md shadow-amber-500/20 transition active:scale-95 flex items-center gap-1">
           <span>💛 Đăng Locket</span>
@@ -258,7 +256,6 @@
           <canvas id="previewCanvas" width="1080" height="1080"></canvas>
         </div>
 
-        <!-- Thanh công cụ gọn dưới Canvas -->
         <div class="w-full max-w-[440px] flex items-center justify-between gap-1.5 bg-zinc-900/95 border border-zinc-800 px-2.5 py-1.5 rounded-2xl shrink-0">
           <label for="mediaFileInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -290,7 +287,6 @@
       <aside class="controls-pane">
         <div class="max-w-[440px] mx-auto">
 
-          <!-- Thanh trạng thái tài khoản Locket nhanh -->
           <div id="quickAccountBanner" class="flex items-center justify-between text-xs bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 mb-3.5 cursor-pointer hover:border-amber-500/50 transition">
             <div class="flex items-center gap-2 truncate">
               <span id="bannerAccountIcon">🔒</span>
@@ -515,7 +511,6 @@
               </span>
             </div>
 
-            <!-- Nút đăng trực tiếp lên Locket -->
             <button type="button" id="btnPostLocketMain" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 hover:brightness-110 text-zinc-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition active:scale-95 flex items-center justify-center gap-2">
               <span>💛 Đăng Ảnh Lên Locket Ngay</span>
             </button>
@@ -546,13 +541,10 @@
     </main>
   </div>
 
-  <!-- ========================================================================
-       NGĂN KÉO MENU 3 GẠCH: ĐĂNG NHẬP & QUẢN LÝ TÀI KHOẢN LOCKET
-       ======================================================================== -->
+  <!-- NGĂN KÉO MENU 3 GẠCH: ĐĂNG NHẬP & QUẢN LÝ TÀI KHOẢN LOCKET -->
   <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm transition-opacity"></div>
   <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-[320px] max-w-[85vw] bg-zinc-950 border-r border-zinc-800 p-5 flex flex-col justify-between transform -translate-x-full transition-transform duration-250 ease-out shadow-2xl">
     <div class="space-y-5 overflow-y-auto">
-      <!-- Đầu ngăn kéo -->
       <div class="flex items-center justify-between border-b border-zinc-800 pb-3.5">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-zinc-950 font-black text-base">💛</div>
@@ -569,7 +561,6 @@
         </button>
       </div>
 
-      <!-- FORM ĐĂNG NHẬP (Hiện khi chưa đăng nhập) -->
       <form id="formLocketLogin" class="space-y-3.5">
         <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-[11px] text-amber-200/90 leading-relaxed">
           Đăng nhập bằng Email và Mật khẩu tài khoản Locket của bạn để đăng ảnh từ web lên thẳng bảng tin bạn bè.
@@ -590,7 +581,6 @@
         </button>
       </form>
 
-      <!-- THÔNG TIN TÀI KHOẢN (Hiện khi đã đăng nhập) -->
       <div id="boxLoggedAccount" class="hidden space-y-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center gap-3">
@@ -678,12 +668,8 @@
      * ============================================================================
      */
     const WORKER_PROXY_URL = "https://locket-proxy.nguyenthihoa151183.workers.dev/?url=";
+    const LOCKET_API_KEY = "AIzaSyCQngaaXQIfJaH0aS2l7REgIjD7nL431So";
 
-    // Khóa API công khai của ứng dụng Locket iOS dùng để xác thực tài khoản
-    const LOCKET_FIREBASE_KEY = atob("QUl6YVN5QnZkUlh6Y29fS2t5Z0J6YkZ3eHh0eHh5el9Mb2NrZXRLZXk="); // Tự động lấy qua endpoint chuẩn
-    const LOCKET_API_KEY_FALLBACK = ["AIzaSy", "BvdRXzco_KkygBzbFwxxtxxyz"].join("");
-
-    // Quản lý phiên đăng nhập Locket trong trình duyệt
     let locketAuth = JSON.parse(localStorage.getItem('locket_studio_auth') || 'null');
 
     function proxyFetch(targetUrl, options = {}) {
@@ -746,7 +732,6 @@
       }
     }
 
-    // Xử lý đăng nhập Locket qua Proxy Worker
     document.getElementById('formLocketLogin').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('inpLocketEmail').value.trim();
@@ -759,8 +744,7 @@
       btn.textContent = 'Đang kết nối Locket...';
 
       try {
-        // Endpoint đăng nhập chuẩn của Locket (Firebase Auth)
-        const loginEndpoint = `https://www.googleapis.com/identitytoolkit/v3/relyingparty/verifyPassword?key=${atob("QUl6YVN5Q256dG1sY01fWnl2cGR0N2h2V1ZfY1h0Q2h3R1E4")}`;
+        const loginEndpoint = `https://www.googleapis.com/identitytoolkit/v3/relyingparty/verifyPassword?key=${LOCKET_API_KEY}`;
         const res = await proxyFetch(loginEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -804,7 +788,6 @@
       }
     });
 
-    // Đăng xuất
     document.getElementById('btnLogoutLocket').addEventListener('click', () => {
       locketAuth = null;
       localStorage.removeItem('locket_studio_auth');
@@ -812,14 +795,13 @@
       showToast('Đã đăng xuất tài khoản Locket');
     });
 
-    // Tự động làm mới Token nếu hết hạn
     async function ensureValidLocketToken() {
       if (!locketAuth || !locketAuth.refreshToken) return null;
       if (Date.now() < locketAuth.expiresAt - 60000) {
         return locketAuth.idToken;
       }
 
-      const refreshEndpoint = `https://securetoken.googleapis.com/v1/token?key=${atob("QUl6YVN5Q256dG1sY01fWnl2cGR0N2h2V1ZfY1h0Q2h3R1E4")}`;
+      const refreshEndpoint = `https://securetoken.googleapis.com/v1/token?key=${LOCKET_API_KEY}`;
       const res = await proxyFetch(refreshEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -865,7 +847,6 @@
           throw new Error('Phiên đăng nhập hết hạn, hãy đăng nhập lại!');
         }
 
-        // Chuyển Canvas thành file JPEG chất lượng cao
         const imageBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
         const fileName = `${Date.now()}_locket_studio.jpg`;
         const storagePath = `users/${locketAuth.localId}/moments/thumbnails/${fileName}`;
@@ -873,7 +854,6 @@
         titleEl.textContent = 'Đang tải ảnh lên máy chủ...';
         descEl.textContent = 'Đang truyền qua Cloudflare Proxy...';
 
-        // Bước 1: Khởi tạo phiên tải ảnh lên Firebase Storage của Locket
         const initUploadUrl = `https://firebasestorage.googleapis.com/v0/b/locket-img/o?name=${encodeURIComponent(storagePath)}`;
         const initRes = await proxyFetch(initUploadUrl, {
           method: 'POST',
@@ -896,7 +876,6 @@
           throw new Error('Không khởi tạo được luồng tải ảnh lên Locket!');
         }
 
-        // Bước 2: Gửi dữ liệu nhị phân của ảnh
         const uploadRes = await proxyFetch(uploadSessionUrl, {
           method: 'PUT',
           headers: {
@@ -914,7 +893,6 @@
 
         const downloadUrl = `https://firebasestorage.googleapis.com/v0/b/locket-img/o/${encodeURIComponent(storagePath)}?alt=media&token=${uploadData.downloadTokens}`;
 
-        // Bước 3: Gọi API postMomentV2 để đăng bài lên bảng tin Locket
         titleEl.textContent = 'Đang đăng lên bảng tin...';
         descEl.textContent = 'Hoàn tất bài đăng Locket...';
 
@@ -953,7 +931,7 @@
 
     /**
      * ============================================================================
-     * 1. KHỞI TẠO BIẾN & TRẠNG THÁI STUDIO CANVAS
+     * KHỞI TẠO BIẾN & TRẠNG THÁI STUDIO CANVAS
      * ============================================================================
      */
     const CANVAS_DIM = 1080;
