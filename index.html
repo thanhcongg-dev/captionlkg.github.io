@@ -287,10 +287,17 @@
       <aside class="controls-pane">
         <div class="max-w-[440px] mx-auto">
 
-          <div id="quickAccountBanner" class="flex items-center justify-between text-xs bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 mb-3.5 cursor-pointer hover:border-amber-500/50 transition">
-            <div class="flex items-center gap-2 truncate">
-              <span id="bannerAccountIcon">🔒</span>
-              <span id="bannerAccountText" class="text-zinc-300 truncate">Chưa đăng nhập Locket (Nhấn để đăng nhập)</span>
+          <!-- Thanh trạng thái tài khoản Locket (Có Avatar nhỏ + Tên + Username) -->
+          <div id="quickAccountBanner" class="flex items-center justify-between text-xs bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 mb-3.5 cursor-pointer hover:border-amber-500/50 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="bannerAvatarWrap" class="w-7 h-7 rounded-full bg-zinc-800 flex items-center justify-center text-sm shrink-0 overflow-hidden border border-zinc-700">
+                <span id="bannerAccountIcon">🔒</span>
+                <img id="bannerAvatarImg" src="" alt="" class="hidden w-full h-full object-cover">
+              </div>
+              <div class="min-w-0 truncate">
+                <div id="bannerAccountText" class="text-zinc-300 truncate">Chưa đăng nhập Locket (Nhấn để đăng nhập)</div>
+                <div id="bannerAccountSub" class="hidden text-[10px] text-zinc-400 truncate">@username</div>
+              </div>
             </div>
             <span class="text-[11px] font-bold text-amber-400 shrink-0 ml-2">Mở ☰</span>
           </div>
@@ -541,7 +548,7 @@
     </main>
   </div>
 
-  <!-- NGĂN KÉO MENU 3 GẠCH: ĐĂNG NHẬP & QUẢN LÝ TÀI KHOẢN LOCKET -->
+  <!-- NGĂN KÉO MENU 3 GẠCH: ĐĂNG NHẬP & HIỂN THỊ PROFILE LOCKET -->
   <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm transition-opacity"></div>
   <aside id="sideDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-[320px] max-w-[85vw] bg-zinc-950 border-r border-zinc-800 p-5 flex flex-col justify-between transform -translate-x-full transition-transform duration-250 ease-out shadow-2xl">
     <div class="space-y-5 overflow-y-auto">
@@ -561,6 +568,7 @@
         </button>
       </div>
 
+      <!-- FORM ĐĂNG NHẬP -->
       <form id="formLocketLogin" class="space-y-3.5">
         <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-[11px] text-amber-200/90 leading-relaxed">
           Đăng nhập bằng Email và Mật khẩu tài khoản Locket của bạn để đăng ảnh từ web lên thẳng bảng tin bạn bè.
@@ -581,20 +589,37 @@
         </button>
       </form>
 
+      <!-- THÔNG TIN PROFILE LOCKET (AVATAR + TÊN + USERNAME) -->
       <div id="boxLoggedAccount" class="hidden space-y-4">
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-zinc-950 font-extrabold text-lg shrink-0" id="lblAvatarChar">
-              L
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3.5 relative overflow-hidden">
+          <!-- Nút làm mới thông tin cá nhân -->
+          <button type="button" id="btnRefreshProfile" class="absolute top-3 right-3 p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white text-xs transition" title="Cập nhật lại thông tin từ Locket">
+            🔄
+          </button>
+
+          <div class="flex items-center gap-3.5 pr-6">
+            <!-- Khung Ảnh Đại Diện Locket -->
+            <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 p-0.5 shrink-0 shadow-lg shadow-amber-500/20">
+              <div class="w-full h-full rounded-full bg-zinc-950 flex items-center justify-center overflow-hidden">
+                <img id="imgLocketAvatar" src="" alt="Avatar" class="hidden w-full h-full object-cover">
+                <span id="lblAvatarChar" class="text-amber-400 font-extrabold text-xl">L</span>
+              </div>
             </div>
-            <div class="min-w-0">
-              <div class="text-xs text-emerald-400 font-semibold">● Đã kết nối Locket</div>
-              <div id="lblLoggedEmail" class="text-sm font-bold text-white truncate">user@gmail.com</div>
+
+            <!-- Tên hiển thị, Username và Email -->
+            <div class="min-w-0 flex-1">
+              <div class="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 mb-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>Đã kết nối Locket</span>
+              </div>
+              <div id="lblDisplayName" class="text-base font-extrabold text-white truncate">Người dùng Locket</div>
+              <div id="lblUsername" class="text-xs font-semibold text-amber-400 truncate">@username</div>
+              <div id="lblLoggedEmail" class="text-[11px] text-zinc-400 truncate mt-0.5">user@gmail.com</div>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-zinc-800 text-[11px] text-zinc-400 space-y-1">
-            <div>• Tự động làm mới phiên đăng nhập</div>
+          <div class="pt-2.5 border-t border-zinc-800 text-[11px] text-zinc-400 space-y-1">
+            <div>• Tự động đồng bộ hồ sơ Locket</div>
             <div>• Ảnh xuất chuẩn 1080×1080 sắc nét</div>
           </div>
         </div>
@@ -664,7 +689,7 @@
   <script>
     /**
      * ============================================================================
-     * CẤU HÌNH CLOUDFLARE PROXY WORKER CỦA BẠN (TÍCH HỢP SẴN CHO MỌI NGƯỜI DÙNG)
+     * CẤU HÌNH CLOUDFLARE PROXY WORKER CỦA BẠN
      * ============================================================================
      */
     const WORKER_PROXY_URL = "https://locket-proxy.nguyenthihoa151183.workers.dev/?url=";
@@ -679,7 +704,7 @@
 
     /**
      * ============================================================================
-     * ĐIỀU KHIỂN NGĂN KÉO MENU 3 GẠCH & ĐĂNG NHẬP LOCKET
+     * ĐIỀU KHIỂN NGĂN KÉO MENU 3 GẠCH & ĐỒNG BỘ HỒ SƠ LOCKET (AVATAR, TÊN, USERNAME)
      * ============================================================================
      */
     const sideDrawer = document.getElementById('sideDrawer');
@@ -700,38 +725,165 @@
     document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
     drawerBackdrop.addEventListener('click', closeDrawer);
 
+    function setAvatarDisplay(photoUrl, fallbackName) {
+      const imgDrawer = document.getElementById('imgLocketAvatar');
+      const charDrawer = document.getElementById('lblAvatarChar');
+      const imgBanner = document.getElementById('bannerAvatarImg');
+      const iconBanner = document.getElementById('bannerAccountIcon');
+
+      const firstChar = (fallbackName || 'L').trim().charAt(0).toUpperCase();
+      charDrawer.textContent = firstChar;
+
+      if (photoUrl) {
+        imgDrawer.src = photoUrl;
+        imgDrawer.onload = () => {
+          imgDrawer.classList.remove('hidden');
+          charDrawer.classList.add('hidden');
+        };
+        imgDrawer.onerror = () => {
+          imgDrawer.classList.add('hidden');
+          charDrawer.classList.remove('hidden');
+        };
+
+        imgBanner.src = photoUrl;
+        imgBanner.onload = () => {
+          imgBanner.classList.remove('hidden');
+          iconBanner.classList.add('hidden');
+        };
+        imgBanner.onerror = () => {
+          imgBanner.classList.add('hidden');
+          iconBanner.classList.remove('hidden');
+          iconBanner.textContent = '✅';
+        };
+      } else {
+        imgDrawer.classList.add('hidden');
+        charDrawer.classList.remove('hidden');
+        imgBanner.classList.add('hidden');
+        iconBanner.classList.remove('hidden');
+        iconBanner.textContent = '✅';
+      }
+    }
+
     function updateAuthUI() {
       const formLogin = document.getElementById('formLocketLogin');
       const boxLogged = document.getElementById('boxLoggedAccount');
       const dotStatus = document.getElementById('dotLoginStatus');
-      const bannerIcon = document.getElementById('bannerAccountIcon');
       const bannerText = document.getElementById('bannerAccountText');
+      const bannerSub = document.getElementById('bannerAccountSub');
 
       if (locketAuth && locketAuth.idToken) {
         formLogin.classList.add('hidden');
         boxLogged.classList.remove('hidden');
+
+        const displayName = locketAuth.displayName || locketAuth.email.split('@')[0];
+        const username = locketAuth.username ? `@${locketAuth.username.replace(/^@/, '')}` : locketAuth.email;
+
+        document.getElementById('lblDisplayName').textContent = displayName;
+        document.getElementById('lblUsername').textContent = username;
         document.getElementById('lblLoggedEmail').textContent = locketAuth.email;
-        document.getElementById('lblAvatarChar').textContent = (locketAuth.email[0] || 'L').toUpperCase();
+
+        setAvatarDisplay(locketAuth.photoUrl, displayName);
 
         dotStatus.classList.remove('bg-zinc-500');
         dotStatus.classList.add('bg-emerald-400');
-        bannerIcon.textContent = '✅';
-        bannerText.textContent = `Đã đăng nhập: ${locketAuth.email}`;
+
+        bannerText.textContent = displayName;
         bannerText.classList.remove('text-zinc-300');
-        bannerText.classList.add('text-emerald-400', 'font-semibold');
+        bannerText.classList.add('text-white', 'font-bold');
+
+        bannerSub.textContent = `${username} • Đã kết nối`;
+        bannerSub.classList.remove('hidden');
       } else {
         formLogin.classList.remove('hidden');
         boxLogged.classList.add('hidden');
 
         dotStatus.classList.remove('bg-emerald-400');
         dotStatus.classList.add('bg-zinc-500');
-        bannerIcon.textContent = '🔒';
+
+        document.getElementById('bannerAvatarImg').classList.add('hidden');
+        const iconBanner = document.getElementById('bannerAccountIcon');
+        iconBanner.classList.remove('hidden');
+        iconBanner.textContent = '🔒';
+
         bannerText.textContent = 'Chưa đăng nhập Locket (Nhấn để đăng nhập)';
-        bannerText.classList.remove('text-emerald-400', 'font-semibold');
+        bannerText.classList.remove('text-white', 'font-bold');
         bannerText.classList.add('text-zinc-300');
+        bannerSub.classList.add('hidden');
       }
     }
 
+    // Lấy thông tin Avatar, Họ Tên, Username từ máy chủ Locket
+    async function fetchLocketUserProfile(showNotify = false) {
+      if (!locketAuth || !locketAuth.idToken) return;
+
+      try {
+        const token = await ensureValidLocketToken();
+        if (!token) return;
+
+        // 1. Gọi API Locket fetchUserV2 để lấy Tên, Họ, Username và Ảnh đại diện gốc
+        const locketRes = await proxyFetch('https://api.locketcamera.com/fetchUserV2', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            data: {
+              user_uid: locketAuth.localId
+            }
+          })
+        });
+
+        let fullName = '';
+        let username = '';
+        let avatarUrl = '';
+
+        if (locketRes.ok) {
+          const locketJson = await locketRes.json();
+          const uData = locketJson.result?.data || locketJson.data || locketJson.result || {};
+          const firstName = uData.first_name || '';
+          const lastName = uData.last_name || '';
+          fullName = `${firstName} ${lastName}`.trim();
+          username = uData.username || '';
+          avatarUrl = uData.profile_picture_url || uData.photo_url || uData.avatar || '';
+        }
+
+        // 2. Lấy bổ sung từ Firebase Account Info nếu thiếu thông tin
+        if (!fullName || !avatarUrl) {
+          const fbRes = await proxyFetch(`https://www.googleapis.com/identitytoolkit/v3/relyingparty/getAccountInfo?key=${LOCKET_API_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken: token })
+          });
+
+          if (fbRes.ok) {
+            const fbJson = await fbRes.json();
+            const fbUser = fbJson.users?.[0] || {};
+            if (!fullName && fbUser.displayName) fullName = fbUser.displayName;
+            if (!avatarUrl && fbUser.photoUrl) avatarUrl = fbUser.photoUrl;
+          }
+        }
+
+        if (fullName) locketAuth.displayName = fullName;
+        if (username) locketAuth.username = username;
+        if (avatarUrl) locketAuth.photoUrl = avatarUrl;
+
+        localStorage.setItem('locket_studio_auth', JSON.stringify(locketAuth));
+        updateAuthUI();
+
+        if (showNotify) {
+          showToast('Đã cập nhật hồ sơ Locket!');
+        }
+      } catch (err) {
+        console.warn('Không thể tải chi tiết hồ sơ Locket:', err);
+      }
+    }
+
+    document.getElementById('btnRefreshProfile').addEventListener('click', () => {
+      fetchLocketUserProfile(true);
+    });
+
+    // Xử lý đăng nhập Locket
     document.getElementById('formLocketLogin').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('inpLocketEmail').value.trim();
@@ -772,6 +924,9 @@
         locketAuth = {
           email: data.email || email,
           localId: data.localId,
+          displayName: data.displayName || '',
+          photoUrl: data.profilePicture || '',
+          username: '',
           idToken: data.idToken,
           refreshToken: data.refreshToken,
           expiresAt: Date.now() + (parseInt(data.expiresIn || '3600', 10) * 1000)
@@ -779,7 +934,10 @@
 
         localStorage.setItem('locket_studio_auth', JSON.stringify(locketAuth));
         updateAuthUI();
-        showToast('Đăng nhập Locket thành công! 🎉');
+        showToast('Đăng nhập thành công! Đang tải hồ sơ...');
+
+        // Gọi ngay API lấy Avatar, Tên và Username thật từ Locket
+        await fetchLocketUserProfile(false);
       } catch (err) {
         showToast(err.message || 'Lỗi kết nối Proxy!');
       } finally {
@@ -1744,6 +1902,9 @@
 
     window.onload = function() {
       updateAuthUI();
+      if (locketAuth && locketAuth.idToken) {
+        fetchLocketUserProfile(false);
+      }
       initParticles();
       updateFileSizeEstimate();
       renderLoop();
