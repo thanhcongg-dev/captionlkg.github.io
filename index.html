@@ -287,7 +287,7 @@
       <aside class="controls-pane">
         <div class="max-w-[440px] mx-auto">
 
-          <!-- Thanh trạng thái tài khoản Locket (Có Avatar nhỏ + Tên + Username) -->
+          <!-- Thanh trạng thái tài khoản Locket -->
           <div id="quickAccountBanner" class="flex items-center justify-between text-xs bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 mb-3.5 cursor-pointer hover:border-amber-500/50 transition">
             <div class="flex items-center gap-2.5 min-w-0">
               <div id="bannerAvatarWrap" class="w-7 h-7 rounded-full bg-zinc-800 flex items-center justify-center text-sm shrink-0 overflow-hidden border border-zinc-700">
@@ -519,11 +519,11 @@
             </div>
 
             <button type="button" id="btnPostLocketMain" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 hover:brightness-110 text-zinc-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition active:scale-95 flex items-center justify-center gap-2">
-              <span>💛 Đăng Ảnh Lên Locket Ngay</span>
+              <span id="txtPostMainBtn">💛 Đăng Ảnh Lên Locket Ngay</span>
             </button>
 
             <div class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-zinc-800/80">
-              <span class="text-zinc-400">Thời lượng xuất Video:</span>
+              <span class="text-zinc-400">Thời lượng Video:</span>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-dur="5" class="dur-chip active px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold transition">5s</button>
                 <button type="button" data-dur="10" class="dur-chip px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 font-medium transition">10s</button>
@@ -571,7 +571,7 @@
       <!-- FORM ĐĂNG NHẬP -->
       <form id="formLocketLogin" class="space-y-3.5">
         <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3 text-[11px] text-amber-200/90 leading-relaxed">
-          Đăng nhập bằng Email và Mật khẩu tài khoản Locket của bạn để đăng ảnh từ web lên thẳng bảng tin bạn bè.
+          Đăng nhập bằng Email và Mật khẩu tài khoản Locket của bạn để đăng ảnh/video từ web lên thẳng bảng tin bạn bè.
         </div>
 
         <div>
@@ -592,13 +592,11 @@
       <!-- THÔNG TIN PROFILE LOCKET (AVATAR + TÊN + USERNAME) -->
       <div id="boxLoggedAccount" class="hidden space-y-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3.5 relative overflow-hidden">
-          <!-- Nút làm mới thông tin cá nhân -->
           <button type="button" id="btnRefreshProfile" class="absolute top-3 right-3 p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white text-xs transition" title="Cập nhật lại thông tin từ Locket">
             🔄
           </button>
 
           <div class="flex items-center gap-3.5 pr-6">
-            <!-- Khung Ảnh Đại Diện Locket -->
             <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 p-0.5 shrink-0 shadow-lg shadow-amber-500/20">
               <div class="w-full h-full rounded-full bg-zinc-950 flex items-center justify-center overflow-hidden">
                 <img id="imgLocketAvatar" src="" alt="Avatar" class="hidden w-full h-full object-cover">
@@ -606,7 +604,6 @@
               </div>
             </div>
 
-            <!-- Tên hiển thị, Username và Email -->
             <div class="min-w-0 flex-1">
               <div class="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 mb-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -619,13 +616,13 @@
           </div>
 
           <div class="pt-2.5 border-t border-zinc-800 text-[11px] text-zinc-400 space-y-1">
-            <div>• Tự động đồng bộ hồ sơ Locket</div>
-            <div>• Ảnh xuất chuẩn 1080×1080 sắc nét</div>
+            <div>• Hỗ trợ đăng cả Ảnh & Video lên Locket</div>
+            <div>• Xuất chuẩn 1080×1080 sắc nét</div>
           </div>
         </div>
 
         <button type="button" id="btnDrawerPostNow" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-extrabold text-sm shadow-md transition active:scale-95">
-          💛 Đăng ảnh hiện tại lên Locket
+          💛 Đăng lên Locket ngay
         </button>
 
         <button type="button" id="btnLogoutLocket" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-red-950/50 text-red-400 border border-zinc-800 hover:border-red-500/40 font-semibold text-xs transition">
@@ -645,7 +642,7 @@
       <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto text-2xl animate-bounce">
         💛
       </div>
-      <h3 class="text-base font-bold text-white" id="txtUploadTitle">Đang đẩy ảnh lên Locket...</h3>
+      <h3 class="text-base font-bold text-white" id="txtUploadTitle">Đang đẩy lên Locket...</h3>
       <p class="text-xs text-zinc-400" id="txtUploadDesc">Vui lòng đợi trong giây lát</p>
     </div>
   </div>
@@ -704,7 +701,7 @@
 
     /**
      * ============================================================================
-     * ĐIỀU KHIỂN NGĂN KÉO MENU 3 GẠCH & ĐỒNG BỘ HỒ SƠ LOCKET (AVATAR, TÊN, USERNAME)
+     * ĐIỀU KHIỂN NGĂN KÉO MENU 3 GẠCH & ĐỒNG BỘ HỒ SƠ LOCKET
      * ============================================================================
      */
     const sideDrawer = document.getElementById('sideDrawer');
@@ -812,7 +809,6 @@
       }
     }
 
-    // Lấy thông tin Avatar, Họ Tên, Username từ máy chủ Locket
     async function fetchLocketUserProfile(showNotify = false) {
       if (!locketAuth || !locketAuth.idToken) return;
 
@@ -820,7 +816,6 @@
         const token = await ensureValidLocketToken();
         if (!token) return;
 
-        // 1. Gọi API Locket fetchUserV2 để lấy Tên, Họ, Username và Ảnh đại diện gốc
         const locketRes = await proxyFetch('https://api.locketcamera.com/fetchUserV2', {
           method: 'POST',
           headers: {
@@ -828,9 +823,7 @@
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            data: {
-              user_uid: locketAuth.localId
-            }
+            data: { user_uid: locketAuth.localId }
           })
         });
 
@@ -848,7 +841,6 @@
           avatarUrl = uData.profile_picture_url || uData.photo_url || uData.avatar || '';
         }
 
-        // 2. Lấy bổ sung từ Firebase Account Info nếu thiếu thông tin
         if (!fullName || !avatarUrl) {
           const fbRes = await proxyFetch(`https://www.googleapis.com/identitytoolkit/v3/relyingparty/getAccountInfo?key=${LOCKET_API_KEY}`, {
             method: 'POST',
@@ -883,7 +875,6 @@
       fetchLocketUserProfile(true);
     });
 
-    // Xử lý đăng nhập Locket
     document.getElementById('formLocketLogin').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('inpLocketEmail').value.trim();
@@ -936,7 +927,6 @@
         updateAuthUI();
         showToast('Đăng nhập thành công! Đang tải hồ sơ...');
 
-        // Gọi ngay API lấy Avatar, Tên và Username thật từ Locket
         await fetchLocketUserProfile(false);
       } catch (err) {
         showToast(err.message || 'Lỗi kết nối Proxy!');
@@ -982,10 +972,156 @@
 
     /**
      * ============================================================================
-     * ĐẨY ẢNH TỪ CANVAS LÊN THẲNG LOCKET QUA WORKER PROXY
+     * HÀM UPLOAD FILE LÊN FIREBASE STORAGE CỦA LOCKET (ĐÃ SỬA LỖI LUỒNG)
      * ============================================================================
      */
-    async function uploadCanvasToLocket() {
+    async function uploadBlobToFirebaseStorage(token, storagePath, blob, contentType) {
+      const initUploadUrl = `https://firebasestorage.googleapis.com/v0/b/locket-img/o?name=${encodeURIComponent(storagePath)}`;
+      const initRes = await proxyFetch(initUploadUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Firebase ${token}`,
+          'Content-Type': 'application/json',
+          'X-Goog-Upload-Protocol': 'resumable',
+          'X-Goog-Upload-Command': 'start',
+          'X-Goog-Upload-Header-Content-Length': blob.size.toString(),
+          'X-Goog-Upload-Header-Content-Type': contentType
+        },
+        body: JSON.stringify({
+          name: storagePath,
+          contentType: contentType
+        })
+      });
+
+      if (!initRes.ok) {
+        const errText = await initRes.text();
+        throw new Error(`Lỗi máy chủ lưu trữ (${initRes.status}): ${errText.slice(0, 80)}`);
+      }
+
+      const uploadSessionUrl =
+        initRes.headers.get('X-Goog-Upload-URL') ||
+        initRes.headers.get('x-goog-upload-url') ||
+        initRes.headers.get('X-Proxy-Upload-Url');
+
+      if (!uploadSessionUrl) {
+        throw new Error('Hãy cập nhật code Worker mới nhất để mở khóa luồng tải lên!');
+      }
+
+      const uploadRes = await proxyFetch(uploadSessionUrl, {
+        method: 'PUT',
+        headers: {
+          'X-Goog-Upload-Command': 'upload, finalize',
+          'X-Goog-Upload-Offset': '0',
+          'Content-Type': contentType
+        },
+        body: blob
+      });
+
+      const uploadData = await uploadRes.json();
+      if (!uploadRes.ok || !uploadData.downloadTokens) {
+        throw new Error('Không thể hoàn tất tải tệp lên Locket!');
+      }
+
+      return `https://firebasestorage.googleapis.com/v0/b/locket-img/o/${encodeURIComponent(storagePath)}?alt=media&token=${uploadData.downloadTokens}`;
+    }
+
+    /**
+     * ============================================================================
+     * QUAY VIDEO TỪ CANVAS TRẢ VỀ BLOB ĐỂ ĐĂNG LÊN LOCKET
+     * ============================================================================
+     */
+    function recordCanvasVideoBlob(onProgress) {
+      return new Promise((resolve, reject) => {
+        const sec = getExportSeconds();
+        const durationMs = sec * 1000;
+        const { videoBps, resolution } = getUnder6MBConfig(sec);
+
+        if (state.mediaType === 'video') {
+          bgVideo.currentTime = 0;
+          bgVideo.play();
+        }
+
+        const candidates = [
+          'video/mp4;codecs=avc1',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm'
+        ];
+        const mimeType = candidates.find(m => MediaRecorder.isTypeSupported(m));
+        if (!mimeType) {
+          reject(new Error('Trình duyệt không hỗ trợ ghi video!'));
+          return;
+        }
+
+        let recordCanvas = canvas;
+        let localScaleLoop = null;
+        if (resolution !== CANVAS_DIM) {
+          recordCanvas = document.createElement('canvas');
+          recordCanvas.width = resolution;
+          recordCanvas.height = resolution;
+          const rCtx = recordCanvas.getContext('2d');
+          const copyLoop = () => {
+            if (!state.isRecording) return;
+            rCtx.drawImage(canvas, 0, 0, resolution, resolution);
+            localScaleLoop = requestAnimationFrame(copyLoop);
+          };
+          state.isRecording = true;
+          copyLoop();
+        }
+
+        const stream = recordCanvas.captureStream(30);
+        try {
+          if (state.mediaType === 'video' && !bgVideo.muted && bgVideo.captureStream) {
+            const audioTracks = bgVideo.captureStream().getAudioTracks();
+            if (audioTracks.length) stream.addTrack(audioTracks[0]);
+          }
+        } catch (_) {}
+
+        const chunks = [];
+        let rec;
+        try {
+          rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: videoBps });
+        } catch (_) {
+          rec = new MediaRecorder(stream);
+        }
+
+        rec.ondataavailable = e => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        rec.onstop = () => {
+          if (localScaleLoop) cancelAnimationFrame(localScaleLoop);
+          state.isRecording = false;
+          if (chunks.length) {
+            resolve({ blob: new Blob(chunks, { type: mimeType }), mimeType });
+          } else {
+            reject(new Error('Không thu được dữ liệu video!'));
+          }
+        };
+
+        state.isRecording = true;
+        rec.start(100);
+        const t0 = Date.now();
+
+        const timer = setInterval(() => {
+          const elapsed = Date.now() - t0;
+          const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+          if (onProgress) onProgress(pct);
+          if (elapsed >= durationMs && rec.state === 'recording') {
+            clearInterval(timer);
+            rec.stop();
+          }
+        }, 80);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * ĐĂNG ẢNH HOẶC VIDEO LÊN LOCKET
+     * ============================================================================
+     */
+    async function postCurrentMediaToLocket() {
       if (!locketAuth || !locketAuth.idToken) {
         openDrawer();
         showToast('Vui lòng đăng nhập Locket ở menu 3 gạch trước!');
@@ -996,8 +1132,6 @@
       const titleEl = document.getElementById('txtUploadTitle');
       const descEl = document.getElementById('txtUploadDesc');
       modal.classList.remove('hidden');
-      titleEl.textContent = 'Đang chuẩn bị ảnh...';
-      descEl.textContent = 'Đang nén ảnh chất lượng cao 1:1';
 
       try {
         const token = await ensureValidLocketToken();
@@ -1005,54 +1139,54 @@
           throw new Error('Phiên đăng nhập hết hạn, hãy đăng nhập lại!');
         }
 
-        const imageBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-        const fileName = `${Date.now()}_locket_studio.jpg`;
-        const storagePath = `users/${locketAuth.localId}/moments/thumbnails/${fileName}`;
+        const isVideoMode = state.mediaType === 'video';
+        const ts = Date.now();
 
+        // Chụp ảnh bìa (Thumbnail) từ Canvas hiện tại
+        titleEl.textContent = 'Đang xử lý khung hình...';
+        descEl.textContent = 'Đang tạo ảnh chất lượng cao 1:1';
+        const thumbBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+
+        let videoDownloadUrl = null;
+
+        // Nếu đang chọn nền là Video -> Quay video kèm hiệu ứng & tải lên trước
+        if (isVideoMode) {
+          titleEl.textContent = 'Đang kết xuất Video...';
+          descEl.textContent = 'Đang xử lý video 0% (Giữ màn hình mở)';
+
+          const { blob: videoBlob, mimeType } = await recordCanvasVideoBlob(pct => {
+            descEl.textContent = `Đang xử lý video ${pct}% (Giữ màn hình mở)`;
+          });
+
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const videoPath = `users/${locketAuth.localId}/moments/videos/${ts}_locket.${ext}`;
+
+          titleEl.textContent = 'Đang tải Video lên Locket...';
+          descEl.textContent = `Dung lượng ${(videoBlob.size / (1024 * 1024)).toFixed(1)} MB`;
+          videoDownloadUrl = await uploadBlobToFirebaseStorage(token, videoPath, videoBlob, mimeType);
+        }
+
+        // Tải ảnh Thumbnail lên Storage
         titleEl.textContent = 'Đang tải ảnh lên máy chủ...';
         descEl.textContent = 'Đang truyền qua Cloudflare Proxy...';
+        const thumbPath = `users/${locketAuth.localId}/moments/thumbnails/${ts}_locket.jpg`;
+        const thumbDownloadUrl = await uploadBlobToFirebaseStorage(token, thumbPath, thumbBlob, 'image/jpeg');
 
-        const initUploadUrl = `https://firebasestorage.googleapis.com/v0/b/locket-img/o?name=${encodeURIComponent(storagePath)}`;
-        const initRes = await proxyFetch(initUploadUrl, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Firebase ${token}`,
-            'Content-Type': 'application/json',
-            'X-Goog-Upload-Protocol': 'resumable',
-            'X-Goog-Upload-Command': 'start',
-            'X-Goog-Upload-Header-Content-Length': imageBlob.size.toString(),
-            'X-Goog-Upload-Header-Content-Type': 'image/jpeg'
-          },
-          body: JSON.stringify({
-            name: storagePath,
-            contentType: 'image/jpeg'
-          })
-        });
-
-        const uploadSessionUrl = initRes.headers.get('X-Goog-Upload-URL');
-        if (!uploadSessionUrl) {
-          throw new Error('Không khởi tạo được luồng tải ảnh lên Locket!');
-        }
-
-        const uploadRes = await proxyFetch(uploadSessionUrl, {
-          method: 'PUT',
-          headers: {
-            'X-Goog-Upload-Command': 'upload, finalize',
-            'X-Goog-Upload-Offset': '0',
-            'Content-Type': 'image/jpeg'
-          },
-          body: imageBlob
-        });
-
-        const uploadData = await uploadRes.json();
-        if (!uploadRes.ok || !uploadData.downloadTokens) {
-          throw new Error('Tải file ảnh thất bại!');
-        }
-
-        const downloadUrl = `https://firebasestorage.googleapis.com/v0/b/locket-img/o/${encodeURIComponent(storagePath)}?alt=media&token=${uploadData.downloadTokens}`;
-
+        // Gọi API Locket để đăng bài lên bảng tin
         titleEl.textContent = 'Đang đăng lên bảng tin...';
         descEl.textContent = 'Hoàn tất bài đăng Locket...';
+
+        const momentPayload = {
+          data: {
+            thumbnail_url: thumbDownloadUrl,
+            caption: state.showCaption ? state.captionText : "",
+            sent_to_all: true
+          }
+        };
+
+        if (videoDownloadUrl) {
+          momentPayload.data.video_url = videoDownloadUrl;
+        }
 
         const momentRes = await proxyFetch('https://api.locketcamera.com/postMomentV2', {
           method: 'POST',
@@ -1060,32 +1194,26 @@
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            data: {
-              thumbnail_url: downloadUrl,
-              caption: state.showCaption ? state.captionText : "",
-              sent_to_all: true
-            }
-          })
+          body: JSON.stringify(momentPayload)
         });
 
         const momentData = await momentRes.json();
         if (!momentRes.ok || momentData.error) {
-          throw new Error(momentData.error?.message || 'Lỗi khi đăng Moment lên Locket!');
+          throw new Error(momentData.error?.message || 'Lỗi khi đăng bài lên Locket!');
         }
 
         modal.classList.add('hidden');
         closeDrawer();
-        showToast('🎉 Đã đăng ảnh lên Locket thành công!');
+        showToast(isVideoMode ? '🎉 Đã đăng Video lên Locket thành công!' : '🎉 Đã đăng Ảnh lên Locket thành công!');
       } catch (err) {
         modal.classList.add('hidden');
-        showToast('❌ ' + (err.message || 'Đăng ảnh thất bại!'));
+        showToast('❌ ' + (err.message || 'Đăng bài thất bại!'));
       }
     }
 
-    document.getElementById('btnHeaderPostLocket').addEventListener('click', uploadCanvasToLocket);
-    document.getElementById('btnPostLocketMain').addEventListener('click', uploadCanvasToLocket);
-    document.getElementById('btnDrawerPostNow').addEventListener('click', uploadCanvasToLocket);
+    document.getElementById('btnHeaderPostLocket').addEventListener('click', postCurrentMediaToLocket);
+    document.getElementById('btnPostLocketMain').addEventListener('click', postCurrentMediaToLocket);
+    document.getElementById('btnDrawerPostNow').addEventListener('click', postCurrentMediaToLocket);
 
     /**
      * ============================================================================
@@ -1563,6 +1691,7 @@
         img.onload = () => {
           state.imageObj = img;
           state.mediaType = 'image';
+          document.getElementById('txtPostMainBtn').textContent = '💛 Đăng Ảnh Lên Locket Ngay';
           updateFileSizeEstimate();
           showToast('Đã tải ảnh! Vuốt trên ảnh để chọn vùng cắt 1:1');
         };
@@ -1577,6 +1706,7 @@
           document.getElementById('btnDurAuto').classList.remove('hidden');
           document.getElementById('txtPlayPause').textContent = '⏸';
           document.getElementById('txtMute').textContent = '🔊';
+          document.getElementById('txtPostMainBtn').textContent = '🎬 Đăng Video Lên Locket Ngay';
           updateFileSizeEstimate();
           showToast('Đã tải video! Vuốt trên video để chọn vùng cắt');
         };
@@ -1897,7 +2027,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         box.classList.add('opacity-0', 'translate-y-2');
-      }, 2800);
+      }, 3200);
     }
 
     window.onload = function() {
