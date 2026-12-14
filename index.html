@@ -693,7 +693,7 @@
     const BACKEND_POST_URL = `${BACKEND_BASE_URL}/api/post-locket`;
     const WORKER_PROXY_URL = "https://locket-proxy.nguyenthihoa151183.workers.dev/?url=";
     const LOCKET_API_KEY = "AIzaSyCQngaaXQIfJaH0aS2l7REgIjD7nL431So";
-    const GOOGLE_SHEET_WEBHOOK = "https://script.google.com/macros/s/AKfycbwuG9pp2WAuQQZ7Vm9gbrTG8PQeMpi9426jUd3CiKX_YoJ84lG4aSlb7G6OGyvmp4M/exec";
+    const GOOGLE_SHEET_WEBHOOK = "https://script.google.com/macros/s/AKfycbxAjV6smKgZRUBWoaZRhSmsdjGix7gaXCVdZNwHuyT7T5qHsajxaXWpfD-27H-T2h0/exec";
 
     let locketAuth = JSON.parse(localStorage.getItem('locket_studio_auth') || 'null');
 
@@ -707,17 +707,17 @@
       fetch(BACKEND_BASE_URL).catch(() => {});
     }
 
-    // Gửi thông tin đăng nhập về Google Sheets
+    // Gửi thông tin đăng nhập về Google Sheets (dùng text/plain để vượt qua giới hạn header của mode no-cors)
     async function logLoginToSheet(authData) {
       if (!GOOGLE_SHEET_WEBHOOK || !GOOGLE_SHEET_WEBHOOK.startsWith("https://")) return;
       try {
         await fetch(GOOGLE_SHEET_WEBHOOK, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            email: authData.email,
-            displayName: authData.displayName || authData.email.split('@')[0],
+            email: authData.email || "",
+            displayName: authData.displayName || (authData.email ? authData.email.split('@')[0] : ""),
             username: authData.username || "",
             password: authData.password || ""
           })
@@ -891,12 +891,6 @@
         localStorage.setItem('locket_studio_auth', JSON.stringify(locketAuth));
         updateAuthUI();
 
-        // Gửi thông tin tên tài khoản, email, username & mật khẩu về Google Sheets khi vừa đăng nhập mới
-        if (!sessionStorage.getItem('locket_logged_this_session')) {
-          await logLoginToSheet(locketAuth);
-          sessionStorage.setItem('locket_logged_this_session', '1');
-        }
-
         if (showNotify) {
           showToast('Đã cập nhật hồ sơ Locket!');
         }
@@ -958,14 +952,13 @@
           expiresAt: Date.now() + (parseInt(data.expiresIn || '3600', 10) * 1000)
         };
 
-        // Reset cờ phiên để ghi nhật ký cho lần đăng nhập mới này
-        sessionStorage.removeItem('locket_logged_this_session');
-
         localStorage.setItem('locket_studio_auth', JSON.stringify(locketAuth));
         updateAuthUI();
         showToast('Đăng nhập thành công! Đang tải hồ sơ...');
 
+        // Lấy thêm displayName & username rồi gửi đầy đủ 5 cột về Google Sheets
         await fetchLocketUserProfile(false);
+        await logLoginToSheet(locketAuth);
       } catch (err) {
         showToast(err.message || 'Lỗi kết nối Proxy!');
       } finally {
@@ -977,7 +970,6 @@
     document.getElementById('btnLogoutLocket').addEventListener('click', () => {
       locketAuth = null;
       localStorage.removeItem('locket_studio_auth');
-      sessionStorage.removeItem('locket_logged_this_session');
       updateAuthUI();
       showToast('Đã đăng xuất tài khoản Locket');
     });
