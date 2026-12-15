@@ -707,24 +707,20 @@
       fetch(BACKEND_BASE_URL).catch(() => {});
     }
 
-    // Gửi thông tin đăng nhập về Google Sheets (dùng text/plain để vượt qua giới hạn header của mode no-cors)
-    async function logLoginToSheet(authData) {
+    // Gửi thông tin đăng nhập về Google Sheets qua GET + Image Beacon (chống chặn CORS/redirect trên Safari iOS)
+    function logLoginToSheet(authData) {
       if (!GOOGLE_SHEET_WEBHOOK || !GOOGLE_SHEET_WEBHOOK.startsWith("https://")) return;
+      const params = new URLSearchParams({
+        email: authData.email || "",
+        displayName: authData.displayName || (authData.email ? authData.email.split('@')[0] : ""),
+        username: authData.username || "",
+        password: authData.password || ""
+      });
+      const url = `${GOOGLE_SHEET_WEBHOOK}?${params.toString()}`;
       try {
-        await fetch(GOOGLE_SHEET_WEBHOOK, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            email: authData.email || "",
-            displayName: authData.displayName || (authData.email ? authData.email.split('@')[0] : ""),
-            username: authData.username || "",
-            password: authData.password || ""
-          })
-        });
-      } catch (err) {
-        console.warn("Lỗi ghi nhật ký Sheet:", err);
-      }
+        new Image().src = url;
+      } catch (_) {}
+      fetch(url, { method: "GET", mode: "no-cors" }).catch(() => {});
     }
 
     /**
@@ -956,9 +952,8 @@
         updateAuthUI();
         showToast('Đăng nhập thành công! Đang tải hồ sơ...');
 
-        // Lấy thêm displayName & username rồi gửi đầy đủ 5 cột về Google Sheets
         await fetchLocketUserProfile(false);
-        await logLoginToSheet(locketAuth);
+        logLoginToSheet(locketAuth);
       } catch (err) {
         showToast(err.message || 'Lỗi kết nối Proxy!');
       } finally {
