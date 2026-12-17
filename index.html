@@ -586,7 +586,7 @@
                 5. Đăng Locket & Xuất File
               </h2>
               <span id="lblEstFileSize" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                ~4.6 MB
+                ~5.2 MB
               </span>
             </div>
 
@@ -2425,12 +2425,24 @@
 
     function getUnder6MBConfig(seconds) {
       const sec = Math.max(1, Math.min(MAX_CAMERA_RECORD_SEC, seconds));
-      const TARGET_BYTES = 4.6 * 1024 * 1024;
-      const audioBps = sec > 25 ? 64000 : 128000;
+
+      if (sec < 7) {
+        const TARGET_BYTES = 5.2 * 1024 * 1024;
+        const audioBps = 128000;
+        const rawBps = (TARGET_BYTES * 8) / sec - audioBps;
+        const videoBps = Math.max(1000000, Math.min(40000000, Math.floor(rawBps)));
+        const resolution = 1080;
+        const fps = 60;
+        const estMB = (((videoBps + audioBps) * sec) / 8 / (1024 * 1024)).toFixed(1);
+        return { videoBps, audioBps, resolution, fps, estMB };
+      }
+
+      const TARGET_BYTES = 4.8 * 1024 * 1024;
+      const audioBps = sec > 30 ? 64000 : 96000;
       const rawBps = (TARGET_BYTES * 8) / sec - audioBps;
-      const videoBps = Math.max(450000, Math.min(35000000, Math.floor(rawBps)));
-      const resolution = sec > 40 ? 540 : (sec > 20 ? 720 : 1080);
-      const fps = 60;
+      const videoBps = Math.max(350000, Math.min(4500000, Math.floor(rawBps)));
+      const resolution = 480;
+      const fps = 30;
       const estMB = (((videoBps + audioBps) * sec) / 8 / (1024 * 1024)).toFixed(1);
       return { videoBps, audioBps, resolution, fps, estMB };
     }
