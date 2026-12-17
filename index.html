@@ -613,6 +613,10 @@
                 Tải Video (&lt;6MB)
               </button>
             </div>
+
+            <button type="button" id="btnSaveToGallery" class="w-full py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold text-xs border border-sky-500/30 transition active:scale-95">
+              🗂️ Lưu vào Bộ Sưu Tập (30 ngày)
+            </button>
           </div>
 
         </div>
@@ -698,6 +702,10 @@
           💛 Đăng lên Locket ngay
         </button>
 
+        <button type="button" id="btnOpenGallery" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sky-300 border border-sky-500/30 font-bold text-xs transition active:scale-95 flex items-center justify-center gap-1.5">
+          <span>🗂️ Bộ Sưu Tập (30 ngày)</span>
+        </button>
+
         <button type="button" id="btnLogoutLocket" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-red-950/50 text-red-400 border border-zinc-800 hover:border-red-500/40 font-semibold text-xs transition">
           Đăng xuất tài khoản
         </button>
@@ -747,6 +755,64 @@
     </div>
   </div>
 
+  <!-- MODAL BỘ SƯU TẬP (LƯU 30 NGÀY, GIA HẠN HÀNG LOẠT) -->
+  <div id="modalGallery" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-lg w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-zinc-800 shrink-0">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">🗂️ Bộ Sưu Tập</h3>
+          <p class="text-[11px] text-zinc-400">Tự động xóa sau 30 ngày kể từ lúc lưu</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnToggleExtendMode" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-[11px] font-bold transition">
+            +30 ngày
+          </button>
+          <button type="button" id="btnReloadGallery" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200">
+            🔄
+          </button>
+          <button type="button" id="btnCloseGallery" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="galleryBody" class="flex-1 overflow-y-auto p-3.5">
+        <div id="galleryStatus" class="text-center text-xs text-zinc-400 py-8">Chưa có mục nào.</div>
+        <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- THANH CHỌN NHIỀU ĐỂ GIA HẠN +30 NGÀY -->
+      <div id="galleryExtendBar" class="hidden border-t border-zinc-800 bg-zinc-950 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="btnSelectAllGallery" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200">
+          Chọn tất cả
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnCancelExtendMode" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-300">
+            Hủy
+          </button>
+          <button type="button" id="btnConfirmExtend" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 text-[11px] font-extrabold">
+            Gia hạn +30 ngày (0)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM LẠI ẢNH / VIDEO TRONG BỘ SƯU TẬP -->
+  <div id="modalGalleryPreview" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span id="previewItemTitle" class="text-xs font-bold text-white truncate pr-2">Xem trước</span>
+        <button type="button" id="btnCloseGalleryPreview" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-300">✕</button>
+      </div>
+      <div id="previewMediaWrap" class="w-full aspect-square bg-zinc-950 rounded-2xl overflow-hidden flex items-center justify-center"></div>
+      <div class="text-center text-xs font-mono text-amber-400" id="previewCountdown"></div>
+      <button type="button" id="btnDownloadPreviewItem" class="w-full py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-extrabold text-xs">
+        Tải về máy
+      </button>
+    </div>
+  </div>
+
   <!-- TOAST THÔNG BÁO -->
   <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
     <div id="toastText" class="bg-zinc-800/95 border border-zinc-700 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-semibold whitespace-normal break-words text-center max-w-[92vw]">
@@ -768,6 +834,8 @@
     const WORKER_PROXY_URL = "https://locket-proxy.nguyenthihoa151183.workers.dev/?url=";
     const LOCKET_API_KEY = "AIzaSyCQngaaXQIfJaH0aS2l7REgIjD7nL431So";
     const GOOGLE_SHEET_WEBHOOK = "https://script.google.com/macros/s/AKfycbxAjV6smKgZRUBWoaZRhSmsdjGix7gaXCVdZNwHuyT7T5qHsajxaXWpfD-27H-T2h0/exec";
+    const DRIVE_GALLERY_URL = "https://script.google.com/macros/s/AKfycbz7BYPr4LYATAuPQhaIR73-oqlFZC5ojq8foSdkF2r18bzhGH8ybBgGjGXHwFk9kNyg/exec";
+    const GALLERY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
     let locketAuth = JSON.parse(localStorage.getItem('locket_studio_auth') || 'null');
 
@@ -1186,7 +1254,6 @@
         }
       };
 
-      // Thử kiểu resumable trước (chuẩn iOS Locket: Bearer + X-Goog-Upload-Protocol)
       const startUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodedPath}?uploadType=resumable&name=${encodedPath}`;
       let startRes = await proxyFetch(startUrl, {
         method: 'POST',
@@ -1237,7 +1304,6 @@
         }
       }
 
-      // Nếu Worker Proxy không trả header X-Goog-Upload-URL thì dùng multipart
       const boundary = 'locket_bnd_' + Math.random().toString(36).slice(2);
       const multipartBody = new Blob([
         `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metaObj)}\r\n`,
@@ -2612,6 +2678,339 @@
         };
         recorder.stop();
       }
+    });
+
+    /**
+     * ============================================================================
+     * BỘ SƯU TẬP (GOOGLE DRIVE + APPS SCRIPT, ĐẾM NGƯỢC 30 NGÀY & GIA HẠN)
+     * ============================================================================
+     */
+    let galleryItems = [];
+    let galleryCountdownTimer = null;
+    let currentPreviewData = null;
+    let gallerySelectMode = false;
+    const gallerySelectedIds = new Set();
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function getItemExpireIso(item) {
+      if (item.expiresAt) return item.expiresAt;
+      return new Date(new Date(item.createdAt).getTime() + GALLERY_RETENTION_MS).toISOString();
+    }
+
+    function formatRemainingTime(expireIso) {
+      const diff = new Date(expireIso).getTime() - Date.now();
+      if (diff <= 0) return 'Đã hết hạn';
+
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      if (days > 0) return `Còn ${days} ngày ${String(hours).padStart(2, '0')}g ${String(mins).padStart(2, '0')}p`;
+      return `Còn ${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateAllGalleryCountdowns() {
+      document.querySelectorAll('[data-gallery-expire]').forEach(el => {
+        const txt = formatRemainingTime(el.dataset.galleryExpire);
+        el.textContent = txt;
+        el.classList.toggle('text-red-400', txt === 'Đã hết hạn');
+        el.classList.toggle('text-amber-400', txt !== 'Đã hết hạn');
+      });
+      if (currentPreviewData) {
+        document.getElementById('previewCountdown').textContent =
+          '⏳ ' + formatRemainingTime(getItemExpireIso(currentPreviewData));
+      }
+    }
+
+    function updateExtendBarUI() {
+      const bar = document.getElementById('galleryExtendBar');
+      const btnToggle = document.getElementById('btnToggleExtendMode');
+      const btnConfirm = document.getElementById('btnConfirmExtend');
+      const btnSelectAll = document.getElementById('btnSelectAllGallery');
+
+      bar.classList.toggle('hidden', !gallerySelectMode);
+      btnToggle.textContent = gallerySelectMode ? 'Đang chọn' : '+30 ngày';
+      btnConfirm.textContent = `Gia hạn +30 ngày (${gallerySelectedIds.size})`;
+      btnSelectAll.textContent =
+        galleryItems.length && gallerySelectedIds.size === galleryItems.length ? 'Bỏ chọn' : 'Chọn tất cả';
+    }
+
+    function toggleGallerySelectMode(forceState) {
+      gallerySelectMode = typeof forceState === 'boolean' ? forceState : !gallerySelectMode;
+      if (!gallerySelectMode) gallerySelectedIds.clear();
+      updateExtendBarUI();
+      renderGalleryGrid();
+    }
+
+    async function callDriveGallery(payload) {
+      const token = await ensureValidLocketToken();
+      if (!token) throw new Error('Vui lòng đăng nhập Locket trước!');
+
+      const res = await fetch(DRIVE_GALLERY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, idToken: token })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Lỗi kết nối Bộ Sưu Tập');
+      return data;
+    }
+
+    async function saveCurrentMediaToGallery() {
+      if (state.isCameraActive) {
+        showToast('Hãy chụp ảnh hoặc quay video xong trước khi lưu!');
+        return;
+      }
+      if (!locketAuth || !locketAuth.idToken) {
+        openDrawer();
+        showToast('Vui lòng đăng nhập ở menu 3 gạch trước!');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveToGallery');
+      btn.disabled = true;
+      const oldText = btn.textContent;
+
+      try {
+        let blob;
+        let filename;
+        if (state.mediaType === 'video') {
+          btn.textContent = 'Đang kết xuất video 0%...';
+          const rec = await recordCanvasVideoBlob(pct => {
+            btn.textContent = `Đang kết xuất video ${pct}%...`;
+          });
+          blob = rec.blob;
+          const ext = (rec.mimeType || '').includes('webm') ? 'webm' : 'mp4';
+          filename = `video-${Date.now()}.${ext}`;
+        } else {
+          blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+          filename = `photo-${Date.now()}.jpg`;
+        }
+
+        if (!blob) throw new Error('Không tạo được tệp!');
+        if (blob.size > 6 * 1024 * 1024) {
+          throw new Error('Tệp vượt quá 6 MB nên không lưu được!');
+        }
+
+        btn.textContent = 'Đang tải lên Bộ Sưu Tập...';
+        const base64 = await blobToBase64(blob);
+        await callDriveGallery({
+          action: 'upload',
+          filename,
+          mimeType: blob.type || 'image/jpeg',
+          base64
+        });
+
+        showToast('✅ Đã lưu vào Bộ Sưu Tập (tự xóa sau 30 ngày)!');
+      } catch (err) {
+        showToast('❌ ' + (err.message || 'Lưu thất bại!'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+
+    function renderGalleryGrid() {
+      const statusEl = document.getElementById('galleryStatus');
+      const gridEl = document.getElementById('galleryGrid');
+      gridEl.innerHTML = '';
+
+      if (!galleryItems.length) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = 'Bộ Sưu Tập đang trống.';
+        return;
+      }
+
+      statusEl.classList.add('hidden');
+      galleryItems.forEach(item => {
+        const isSelected = gallerySelectedIds.has(item.id);
+        const expireIso = getItemExpireIso(item);
+        const sizeMB = (item.size / (1024 * 1024)).toFixed(2);
+
+        const card = document.createElement('div');
+        card.className = `relative bg-zinc-950 border rounded-2xl p-2 flex flex-col gap-1.5 transition ${
+          isSelected ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-zinc-800'
+        }`;
+
+        card.innerHTML = `
+          ${gallerySelectMode ? `
+            <div class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold border ${
+              isSelected ? 'bg-amber-400 border-amber-400 text-zinc-950' : 'bg-zinc-900/90 border-zinc-500 text-transparent'
+            }">✓</div>
+          ` : ''}
+          <button type="button" class="btn-open-item w-full aspect-square rounded-xl bg-zinc-900 hover:bg-zinc-800 flex flex-col items-center justify-center gap-1 transition">
+            <span class="text-2xl">${item.isVideo ? '🎬' : '🖼️'}</span>
+            <span class="text-[10px] font-mono text-zinc-400">${sizeMB} MB</span>
+          </button>
+          <div class="text-[10px] text-zinc-300 font-semibold truncate">${item.name}</div>
+          <div class="text-[10px] font-mono text-amber-400" data-gallery-expire="${expireIso}">${formatRemainingTime(expireIso)}</div>
+          ${!gallerySelectMode ? `
+            <div class="flex items-center gap-1 pt-0.5">
+              <button type="button" class="btn-open-item flex-1 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[10px] font-semibold text-white">Xem</button>
+              <button type="button" class="btn-del-item px-2 py-1 rounded-lg bg-red-950/50 hover:bg-red-900/60 text-[10px] font-semibold text-red-400 border border-red-500/30">Xóa</button>
+            </div>
+          ` : ''}
+        `;
+
+        card.querySelectorAll('.btn-open-item').forEach(b => {
+          b.addEventListener('click', () => {
+            if (gallerySelectMode) {
+              if (gallerySelectedIds.has(item.id)) gallerySelectedIds.delete(item.id);
+              else gallerySelectedIds.add(item.id);
+              updateExtendBarUI();
+              renderGalleryGrid();
+            } else {
+              openGalleryItemPreview(item);
+            }
+          });
+        });
+
+        const delBtn = card.querySelector('.btn-del-item');
+        if (delBtn) {
+          delBtn.addEventListener('click', async () => {
+            try {
+              showToast('Đang xóa...');
+              await callDriveGallery({ action: 'delete', fileId: item.id });
+              galleryItems = galleryItems.filter(x => x.id !== item.id);
+              renderGalleryGrid();
+              showToast('Đã xóa khỏi Bộ Sưu Tập');
+            } catch (err) {
+              showToast('❌ ' + err.message);
+            }
+          });
+        }
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    async function loadGallery() {
+      const statusEl = document.getElementById('galleryStatus');
+      const gridEl = document.getElementById('galleryGrid');
+      gridEl.innerHTML = '';
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = 'Đang tải Bộ Sưu Tập...';
+
+      try {
+        const data = await callDriveGallery({ action: 'list' });
+        galleryItems = data.items || [];
+        renderGalleryGrid();
+        clearInterval(galleryCountdownTimer);
+        galleryCountdownTimer = setInterval(updateAllGalleryCountdowns, 1000);
+      } catch (err) {
+        statusEl.textContent = '❌ ' + (err.message || 'Không tải được Bộ Sưu Tập');
+      }
+    }
+
+    async function openGalleryItemPreview(item) {
+      const modal = document.getElementById('modalGalleryPreview');
+      const wrap = document.getElementById('previewMediaWrap');
+      document.getElementById('previewItemTitle').textContent = item.name;
+      document.getElementById('previewCountdown').textContent = '⏳ ' + formatRemainingTime(getItemExpireIso(item));
+      wrap.innerHTML = '<span class="text-xs text-zinc-400">Đang tải tệp...</span>';
+      modal.classList.remove('hidden');
+
+      try {
+        const res = await callDriveGallery({ action: 'get', fileId: item.id });
+        const dataUrl = `data:${res.mimeType};base64,${res.base64}`;
+        currentPreviewData = { ...item, dataUrl, mimeType: res.mimeType };
+
+        if (item.isVideo) {
+          wrap.innerHTML = `<video src="${dataUrl}" controls autoplay playsinline class="w-full h-full object-contain"></video>`;
+        } else {
+          wrap.innerHTML = `<img src="${dataUrl}" alt="${item.name}" class="w-full h-full object-contain">`;
+        }
+      } catch (err) {
+        wrap.innerHTML = `<span class="text-xs text-red-400 px-3 text-center">❌ ${err.message}</span>`;
+      }
+    }
+
+    function openGalleryModal() {
+      if (!locketAuth || !locketAuth.idToken) {
+        openDrawer();
+        showToast('Vui lòng đăng nhập để mở Bộ Sưu Tập!');
+        return;
+      }
+      closeDrawer();
+      document.getElementById('modalGallery').classList.remove('hidden');
+      loadGallery();
+    }
+
+    function closeGalleryModal() {
+      document.getElementById('modalGallery').classList.add('hidden');
+      clearInterval(galleryCountdownTimer);
+      toggleGallerySelectMode(false);
+    }
+
+    document.getElementById('btnOpenGallery').addEventListener('click', openGalleryModal);
+    document.getElementById('btnCloseGallery').addEventListener('click', closeGalleryModal);
+    document.getElementById('btnReloadGallery').addEventListener('click', loadGallery);
+    document.getElementById('btnSaveToGallery').addEventListener('click', saveCurrentMediaToGallery);
+    document.getElementById('btnToggleExtendMode').addEventListener('click', () => toggleGallerySelectMode());
+    document.getElementById('btnCancelExtendMode').addEventListener('click', () => toggleGallerySelectMode(false));
+
+    document.getElementById('btnSelectAllGallery').addEventListener('click', () => {
+      if (gallerySelectedIds.size === galleryItems.length) {
+        gallerySelectedIds.clear();
+      } else {
+        galleryItems.forEach(item => gallerySelectedIds.add(item.id));
+      }
+      updateExtendBarUI();
+      renderGalleryGrid();
+    });
+
+    document.getElementById('btnConfirmExtend').addEventListener('click', async () => {
+      const fileIds = Array.from(gallerySelectedIds);
+      if (!fileIds.length) {
+        showToast('Hãy chọn ít nhất 1 ảnh/video để gia hạn!');
+        return;
+      }
+
+      const btn = document.getElementById('btnConfirmExtend');
+      btn.disabled = true;
+      btn.textContent = 'Đang gia hạn...';
+
+      try {
+        const res = await callDriveGallery({ action: 'extend', fileIds });
+        const map = new Map((res.updated || []).map(u => [u.id, u.expiresAt]));
+        galleryItems = galleryItems.map(item =>
+          map.has(item.id) ? { ...item, expiresAt: map.get(item.id) } : item
+        );
+        showToast(`✅ Đã gia hạn thêm 30 ngày cho ${map.size} mục!`);
+        toggleGallerySelectMode(false);
+        updateAllGalleryCountdowns();
+      } catch (err) {
+        showToast('❌ ' + (err.message || 'Gia hạn thất bại!'));
+        updateExtendBarUI();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnCloseGalleryPreview').addEventListener('click', () => {
+      document.getElementById('modalGalleryPreview').classList.add('hidden');
+      document.getElementById('previewMediaWrap').innerHTML = '';
+      currentPreviewData = null;
+    });
+
+    document.getElementById('btnDownloadPreviewItem').addEventListener('click', () => {
+      if (!currentPreviewData) return;
+      const a = document.createElement('a');
+      a.href = currentPreviewData.dataUrl;
+      a.download = currentPreviewData.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     });
 
     let toastTimer = null;
