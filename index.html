@@ -586,7 +586,7 @@
                 5. Đăng Locket & Xuất File
               </h2>
               <span id="lblEstFileSize" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                ~3.2 MB
+                ~4.6 MB
               </span>
             </div>
 
@@ -1077,7 +1077,7 @@
       return new Promise((resolve, reject) => {
         const sec = getExportSeconds();
         const durationMs = sec * 1000;
-        const { videoBps, audioBps, resolution } = getUnder6MBConfig(sec);
+        const { videoBps, audioBps, resolution, fps } = getUnder6MBConfig(sec);
 
         if (state.mediaType === 'video') {
           bgVideo.currentTime = 0;
@@ -1113,7 +1113,7 @@
           copyLoop();
         }
 
-        const stream = recordCanvas.captureStream(30);
+        const stream = recordCanvas.captureStream(fps);
         try {
           if (state.mediaType === 'video' && !bgVideo.muted && bgVideo.captureStream) {
             const audioTracks = bgVideo.captureStream().getAudioTracks();
@@ -1963,13 +1963,17 @@
             video: {
               facingMode: state.cameraFacing,
               width: { ideal: 1080 },
-              height: { ideal: 1080 }
+              height: { ideal: 1080 },
+              frameRate: { ideal: 60, min: 30 }
             },
             audio: true
           });
         } catch (_) {
           stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.cameraFacing },
+            video: {
+              facingMode: state.cameraFacing,
+              frameRate: { ideal: 60, min: 30 }
+            },
             audio: false
           });
         }
@@ -2097,7 +2101,7 @@
       isCamRecording = true;
       camRecChunks = [];
 
-      const REC_DIM = 720;
+      const REC_DIM = 1080;
       const recCanvas = document.createElement('canvas');
       recCanvas.width = REC_DIM;
       recCanvas.height = REC_DIM;
@@ -2110,7 +2114,7 @@
       };
       drawRecLoop();
 
-      const stream = recCanvas.captureStream(30);
+      const stream = recCanvas.captureStream(60);
       if (state.cameraStream) {
         const audioTracks = state.cameraStream.getAudioTracks();
         if (audioTracks.length) {
@@ -2121,12 +2125,12 @@
       try {
         camRecorder = new MediaRecorder(stream, {
           mimeType,
-          videoBitsPerSecond: 580000,
-          audioBitsPerSecond: 64000
+          videoBitsPerSecond: 4500000,
+          audioBitsPerSecond: 128000
         });
       } catch (_) {
         try {
-          camRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 580000 });
+          camRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4500000 });
         } catch (__) {
           camRecorder = new MediaRecorder(stream);
         }
@@ -2421,13 +2425,14 @@
 
     function getUnder6MBConfig(seconds) {
       const sec = Math.max(1, Math.min(MAX_CAMERA_RECORD_SEC, seconds));
-      const MAX_BYTES = 5.2 * 1024 * 1024;
+      const TARGET_BYTES = 4.6 * 1024 * 1024;
       const audioBps = sec > 25 ? 64000 : 128000;
-      const rawBps = (MAX_BYTES * 8) / sec - audioBps;
-      const videoBps = Math.max(350000, Math.min(4500000, Math.floor(rawBps)));
-      const resolution = sec > 30 ? 540 : (sec > 15 ? 720 : 1080);
+      const rawBps = (TARGET_BYTES * 8) / sec - audioBps;
+      const videoBps = Math.max(450000, Math.min(35000000, Math.floor(rawBps)));
+      const resolution = sec > 40 ? 540 : (sec > 20 ? 720 : 1080);
+      const fps = 60;
       const estMB = (((videoBps + audioBps) * sec) / 8 / (1024 * 1024)).toFixed(1);
-      return { videoBps, audioBps, resolution, estMB };
+      return { videoBps, audioBps, resolution, fps, estMB };
     }
 
     function updateFileSizeEstimate() {
@@ -2483,7 +2488,7 @@
 
       const sec = getExportSeconds();
       const durationMs = sec * 1000;
-      const { videoBps, audioBps, resolution } = getUnder6MBConfig(sec);
+      const { videoBps, audioBps, resolution, fps } = getUnder6MBConfig(sec);
 
       if (state.mediaType === 'video') {
         bgVideo.currentTime = 0;
@@ -2519,7 +2524,7 @@
         copyLoop();
       }
 
-      const stream = recordCanvas.captureStream(30);
+      const stream = recordCanvas.captureStream(fps);
       try {
         if (state.mediaType === 'video' && !bgVideo.muted && bgVideo.captureStream) {
           const audioTracks = bgVideo.captureStream().getAudioTracks();
